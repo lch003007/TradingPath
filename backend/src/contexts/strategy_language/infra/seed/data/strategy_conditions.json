@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "id": "condition-001",
+      "strategy_id": "strategy-001",
+      "operator_code": "GT",
+      "left_type": "INDICATOR",
+      "left_value": "SMA_20",
+      "right_type": "CONSTANT",
+      "right_value": "100",
+      "logic_node_id": "node-001-1"
+    },
+    {
+      "id": "condition-002",
+      "strategy_id": "strategy-001",
+      "operator_code": "LT",
+      "left_type": "FIELD",
+      "left_value": "volume",
+      "right_type": "CONSTANT",
+      "right_value": "1000000",
+      "logic_node_id": "node-001-2"
+    },
+    {
+      "id": "condition-003",
+      "strategy_id": "strategy-002",
+      "operator_code": "GTE",
+      "left_type": "INDICATOR",
+      "left_value": "RSI_14",
+      "right_type": "CONSTANT",
+      "right_value": "70",
+      "logic_node_id": "node-002-1"
+    },
+    {
+      "id": "condition-004",
+      "strategy_id": "strategy-003",
+      "operator_code": "EQ",
+      "left_type": "INDICATOR",
+      "left_value": "MACD",
+      "right_type": "CONSTANT",
+      "right_value": "0",
+      "logic_node_id": "node-003"
+    }
+  ]
+}
+
+
+
+
+

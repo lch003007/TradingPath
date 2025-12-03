@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "cache_key": "AAPL:2024-01-15:SMA:abc123",
+      "value": 150.5,
+      "cached_at": "2024-01-15T10:30:00"
+    },
+    {
+      "cache_key": "AAPL:2024-01-15:EMA:def456",
+      "value": 151.2,
+      "cached_at": "2024-01-15T10:30:00"
+    },
+    {
+      "cache_key": "GOOGL:2024-01-15:SMA:ghi789",
+      "value": 2800.0,
+      "cached_at": "2024-01-15T10:30:00"
+    }
+  ]
+}
+
+
+
+

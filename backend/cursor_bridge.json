@@ -1,0 +1,1 @@
+{"id":17,"status":true,"count":7,"content":["开始读取所有 DTO 文件以了解实际格式","已读取部分 DTO 文件，准备更新文档","继续读取更多 DTO 文件","已读取足够 DTO 文件，开始更新文档","已更新 Backtest、Alert、User、User Portfolio、Indicator Engine 部分的格式","继续读取剩余 DTO 文件","已完成所有 API 端点的输入输出格式更新"]}

@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "position_id": "position-001",
+      "strategy_id": "strategy-001",
+      "user_id": "user-001",
+      "symbol": "AAPL",
+      "quantity": 100.0,
+      "avg_price": 150.0,
+      "updated_at": "2024-01-15T10:30:00"
+    },
+    {
+      "position_id": "position-002",
+      "strategy_id": "strategy-001",
+      "user_id": "user-001",
+      "symbol": "MSFT",
+      "quantity": 50.0,
+      "avg_price": 300.0,
+      "updated_at": "2024-01-15T10:30:00"
+    },
+    {
+      "position_id": "position-003",
+      "strategy_id": "strategy-002",
+      "user_id": "user-001",
+      "symbol": "GOOGL",
+      "quantity": 75.0,
+      "avg_price": 200.0,
+      "updated_at": "2024-01-16T14:20:00"
+    },
+    {
+      "position_id": "position-004",
+      "strategy_id": "strategy-001",
+      "user_id": "user-002",
+      "symbol": "TSLA",
+      "quantity": 200.0,
+      "avg_price": 250.0,
+      "updated_at": "2024-01-17T09:15:00"
+    }
+  ]
+}
+
+

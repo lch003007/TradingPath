@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "backtest_id": "backtest_001",
+      "symbol": "AAPL",
+      "date": "2024-01-15",
+      "field_name": "position_size",
+      "value": 100.0
+    },
+    {
+      "backtest_id": "backtest_001",
+      "symbol": "AAPL",
+      "date": "2024-01-15",
+      "field_name": "trailing_stop",
+      "value": 145.0
+    },
+    {
+      "backtest_id": "backtest_001",
+      "symbol": "GOOGL",
+      "date": "2024-01-15",
+      "field_name": "position_size",
+      "value": 50.0
+    },
+    {
+      "backtest_id": "backtest_002",
+      "symbol": "MSFT",
+      "date": "2024-01-15",
+      "field_name": "position_size",
+      "value": 75.0
+    }
+  ]
+}
+
+
+
+

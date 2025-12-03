@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "backtest_id": "backtest-001",
+      "strategy_id": "strategy-001",
+      "user_capital_pool_id": "pool-001",
+      "start_date": "2024-01-01",
+      "end_date": "2024-12-31"
+    },
+    {
+      "backtest_id": "backtest-002",
+      "strategy_id": "strategy-002",
+      "user_capital_pool_id": "pool-001",
+      "start_date": "2024-06-01",
+      "end_date": "2024-12-31"
+    },
+    {
+      "backtest_id": "backtest-003",
+      "strategy_id": "strategy-001",
+      "user_capital_pool_id": "pool-002",
+      "start_date": "2024-01-01",
+      "end_date": "2024-06-30"
+    }
+  ]
+}
+

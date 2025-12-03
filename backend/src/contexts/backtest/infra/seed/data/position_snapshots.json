@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "backtest_id": "backtest-001",
+      "symbol": "AAPL",
+      "date": "2024-01-15",
+      "quantity": 100.0,
+      "avg_price": 150.0,
+      "value": 15000.0
+    },
+    {
+      "backtest_id": "backtest-001",
+      "symbol": "AAPL",
+      "date": "2024-01-16",
+      "quantity": 150.0,
+      "avg_price": 152.0,
+      "value": 22800.0
+    },
+    {
+      "backtest_id": "backtest-001",
+      "symbol": "MSFT",
+      "date": "2024-01-15",
+      "quantity": 50.0,
+      "avg_price": 300.0,
+      "value": 15000.0
+    },
+    {
+      "backtest_id": "backtest-002",
+      "symbol": "GOOGL",
+      "date": "2024-06-15",
+      "quantity": 75.0,
+      "avg_price": 120.0,
+      "value": 9000.0
+    }
+  ]
+}
+

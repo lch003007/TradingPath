@@ -1,0 +1,41 @@
+{
+  "data": [
+    {
+      "backtest_id": "backtest-001",
+      "date": "2024-01-01",
+      "equity": 100000.0,
+      "drawdown": 0.0
+    },
+    {
+      "backtest_id": "backtest-001",
+      "date": "2024-01-15",
+      "equity": 105000.0,
+      "drawdown": 0.0
+    },
+    {
+      "backtest_id": "backtest-001",
+      "date": "2024-01-20",
+      "equity": 110000.0,
+      "drawdown": 0.0
+    },
+    {
+      "backtest_id": "backtest-001",
+      "date": "2024-12-31",
+      "equity": 115000.0,
+      "drawdown": 0.05
+    },
+    {
+      "backtest_id": "backtest-002",
+      "date": "2024-06-01",
+      "equity": 100000.0,
+      "drawdown": 0.0
+    },
+    {
+      "backtest_id": "backtest-002",
+      "date": "2024-12-31",
+      "equity": 95000.0,
+      "drawdown": 0.1
+    }
+  ]
+}
+

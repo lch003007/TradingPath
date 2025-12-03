@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "symbol": "AAPL",
+      "date": "2024-01-15",
+      "name": "price_change_ratio",
+      "expression": "close / open - 1",
+      "value": 0.05,
+      "computed_at": "2024-01-15T10:30:00"
+    },
+    {
+      "symbol": "AAPL",
+      "date": "2024-01-15",
+      "name": "volume_ma_ratio",
+      "expression": "volume / (ma(volume, 20) + 1e-10)",
+      "value": 1.2,
+      "computed_at": "2024-01-15T10:30:00"
+    },
+    {
+      "symbol": "GOOGL",
+      "date": "2024-01-15",
+      "name": "price_change_ratio",
+      "expression": "close / open - 1",
+      "value": -0.02,
+      "computed_at": "2024-01-15T10:30:00"
+    },
+    {
+      "symbol": "MSFT",
+      "date": "2024-01-15",
+      "name": "price_change_ratio",
+      "expression": "close / open - 1",
+      "value": 0.03,
+      "computed_at": "2024-01-15T10:30:00"
+    }
+  ]
+}
+
+
+
+

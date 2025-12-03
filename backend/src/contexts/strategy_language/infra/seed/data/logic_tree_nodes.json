@@ -1,0 +1,45 @@
+{
+  "data": [
+    {
+      "id": "node-001",
+      "parent_id": null,
+      "children_ids": ["node-001-1", "node-001-2"],
+      "condition_id": null
+    },
+    {
+      "id": "node-001-1",
+      "parent_id": "node-001",
+      "children_ids": [],
+      "condition_id": "condition-001"
+    },
+    {
+      "id": "node-001-2",
+      "parent_id": "node-001",
+      "children_ids": [],
+      "condition_id": "condition-002"
+    },
+    {
+      "id": "node-002",
+      "parent_id": null,
+      "children_ids": ["node-002-1"],
+      "condition_id": null
+    },
+    {
+      "id": "node-002-1",
+      "parent_id": "node-002",
+      "children_ids": [],
+      "condition_id": "condition-003"
+    },
+    {
+      "id": "node-003",
+      "parent_id": null,
+      "children_ids": [],
+      "condition_id": "condition-004"
+    }
+  ]
+}
+
+
+
+
+

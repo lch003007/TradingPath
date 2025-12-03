@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "backtest_id": "backtest-001",
+      "win_rate": 0.6,
+      "max_drawdown": 0.05,
+      "total_return": 0.15
+    },
+    {
+      "backtest_id": "backtest-002",
+      "win_rate": 0.45,
+      "max_drawdown": 0.1,
+      "total_return": -0.05
+    },
+    {
+      "backtest_id": "backtest-003",
+      "win_rate": 0.55,
+      "max_drawdown": 0.08,
+      "total_return": 0.08
+    }
+  ]
+}
+

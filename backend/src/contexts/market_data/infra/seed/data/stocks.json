@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "listed_date": "1980-12-12",
+      "exchange": "NASDAQ",
+      "is_active": true
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc.",
+      "listed_date": "2004-08-19",
+      "exchange": "NASDAQ",
+      "is_active": true
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft Corporation",
+      "listed_date": "1986-03-13",
+      "exchange": "NASDAQ",
+      "is_active": true
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon.com Inc.",
+      "listed_date": "1997-05-15",
+      "exchange": "NASDAQ",
+      "is_active": true
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla Inc.",
+      "listed_date": "2010-06-29",
+      "exchange": "NASDAQ",
+      "is_active": true
+    }
+  ]
+}
+
+
+
+
