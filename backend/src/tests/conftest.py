@@ -26,7 +26,7 @@ def setup_test_environment() -> Dict[str, str]:
         'DB_PASSWORD': 'postgres',
         'DB_NAME': 'language_path_test',
         'TEST_API_HOST': 'localhost',
-        'TEST_API_PORT': '8000',
+        'TEST_API_PORT': '8001',
         'TEST_USERNAME_PREFIX': 'testuser',
         'TEST_PASSWORD': 'password123',
         'TEST_EMAIL_DOMAIN': 'example.com'
@@ -66,7 +66,7 @@ def get_test_base_url() -> str:
         測試 API 基礎 URL
     """
     host = os.environ.get('TEST_API_HOST', 'localhost')
-    port = os.environ.get('TEST_API_PORT', '8000')
+    port = os.environ.get('TEST_API_PORT', '8001')
     return f"http://{host}:{port}"
 
 

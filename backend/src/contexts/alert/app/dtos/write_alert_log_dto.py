@@ -21,9 +21,9 @@ class WriteAlertLogInputDTO(BaseModel):
     - timestamp: 時間戳
     - price: 股票價格
     """
-    alert_id: Optional[str] = Field(None, description="警報 ID（可選，如果不提供則由系統生成）")
-    monitor_config_id: str = Field(..., description="監督設定 ID")
-    strategy_id: str = Field(..., description="策略 ID")
+    alert_id: Optional[int] = Field(default=0, description="警報 ID（可選，如果不提供則由資料庫自動生成）")
+    monitor_config_id: int = Field(..., description="監督設定 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     symbol: str = Field(..., description="股票代碼")
     signal_type: str = Field(..., description="訊號類型（'BUY' 或 'SELL'）")
     timestamp: datetime = Field(..., description="時間戳")
@@ -32,9 +32,9 @@ class WriteAlertLogInputDTO(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "alert_id": "alert-001",
-                "monitor_config_id": "monitor-config-001",
-                "strategy_id": "strategy-001",
+                "alert_id": 0,
+                "monitor_config_id": 1,
+                "strategy_id": 1,
                 "symbol": "AAPL",
                 "signal_type": "BUY",
                 "timestamp": "2024-01-15T10:30:00",

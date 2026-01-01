@@ -8,7 +8,7 @@ import json
 import time
 
 # API 基礎 URL
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://localhost:8001"
 
 def test_api_endpoints():
     """測試所有 API 端點"""
@@ -180,9 +180,9 @@ def test_api_endpoints():
 def show_api_documentation():
     """顯示 API 文件資訊"""
     print("\n=== API 文件資訊 ===")
-    print("📖 Swagger UI: http://localhost:8000/docs")
-    print("🔍 ReDoc: http://localhost:8000/redoc")
-    print("❤️  健康檢查: http://localhost:8000/health")
+    print("📖 Swagger UI: http://localhost:8001/docs")
+    print("🔍 ReDoc: http://localhost:8001/redoc")
+    print("❤️  健康檢查: http://localhost:8001/health")
     print("\n📋 可用的 API 端點：")
     print("POST /users/register - 註冊使用者")
     print("POST /users/login - 登入使用者")

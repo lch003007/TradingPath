@@ -98,7 +98,7 @@ class SqlDynamicFieldRepository(BaseRepository[DynamicFieldsSchema], DynamicFiel
     
     def find_by_backtest_and_symbol_and_date(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str,
         date: date,
         field_name: Optional[str] = None
@@ -138,7 +138,7 @@ class SqlDynamicFieldRepository(BaseRepository[DynamicFieldsSchema], DynamicFiel
     
     def find_by_backtest(
         self,
-        backtest_id: str,
+        backtest_id: int,
         limit: Optional[int] = None,
         offset: Optional[int] = None
     ) -> List[DynamicFieldEntity]:
@@ -169,7 +169,7 @@ class SqlDynamicFieldRepository(BaseRepository[DynamicFieldsSchema], DynamicFiel
     
     def find_all(
         self,
-        backtest_id: Optional[str] = None,
+        backtest_id: Optional[int] = None,
         symbol: Optional[str] = None,
         field_name: Optional[str] = None,
         limit: Optional[int] = None,
@@ -228,7 +228,7 @@ class SqlDynamicFieldRepository(BaseRepository[DynamicFieldsSchema], DynamicFiel
         logger.db_info(f"Delete by id not supported for dynamic_fields table (composite primary key)")
         return False
     
-    def delete_by_backtest(self, backtest_id: str) -> int:
+    def delete_by_backtest(self, backtest_id: int) -> int:
         """
         根據回測 ID 刪除所有動態欄位
         

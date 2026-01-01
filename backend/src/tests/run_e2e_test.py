@@ -10,7 +10,7 @@ import sys
 import os
 from threading import Thread
 
-def check_server_health(base_url: str = "http://localhost:8000", max_retries: int = 30) -> bool:
+def check_server_health(base_url: str = "http://localhost:8001", max_retries: int = 30) -> bool:
     """檢查伺服器是否健康"""
     for i in range(max_retries):
         try:

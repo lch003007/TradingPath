@@ -25,12 +25,12 @@ class StockSelectionResultRepository(ABC):
     """
     
     @abstractmethod
-    def find_by_id(self, selection_id: str) -> Optional[StockSelectionResult]:
+    def find_by_id(self, selection_id: int) -> Optional[StockSelectionResult]:
         """
         根據選股結果 ID 查詢選股結果
         
         Args:
-            selection_id: 選股結果 ID
+            selection_id: 選股結果 ID（整數）
             
         Returns:
             選股結果實體，如果不存在則返回 None
@@ -40,14 +40,14 @@ class StockSelectionResultRepository(ABC):
     @abstractmethod
     def find_by_user_id(
         self,
-        user_id: str,
+        user_id: int,
         limit: Optional[int] = None
     ) -> List[StockSelectionResult]:
         """
         根據使用者 ID 查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -58,7 +58,7 @@ class StockSelectionResultRepository(ABC):
     @abstractmethod
     def find_by_user_id_and_type(
         self,
-        user_id: str,
+        user_id: int,
         selection_type: SelectionType,
         limit: Optional[int] = None
     ) -> List[StockSelectionResult]:
@@ -66,7 +66,7 @@ class StockSelectionResultRepository(ABC):
         根據使用者 ID 和選股類型查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             selection_type: 選股結果類型
             limit: 查詢數量限制（可選）
             
@@ -78,7 +78,7 @@ class StockSelectionResultRepository(ABC):
     @abstractmethod
     def find_by_user_id_and_date_range(
         self,
-        user_id: str,
+        user_id: int,
         start_date: datetime,
         end_date: datetime,
         limit: Optional[int] = None
@@ -87,7 +87,7 @@ class StockSelectionResultRepository(ABC):
         根據使用者 ID 和日期範圍查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             start_date: 開始日期
             end_date: 結束日期
             limit: 查詢數量限制（可選）
@@ -111,12 +111,12 @@ class StockSelectionResultRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, selection_id: str) -> bool:
+    def delete(self, selection_id: int) -> bool:
         """
         刪除選股結果
         
         Args:
-            selection_id: 選股結果 ID
+            selection_id: 選股結果 ID（整數）
             
         Returns:
             是否成功刪除

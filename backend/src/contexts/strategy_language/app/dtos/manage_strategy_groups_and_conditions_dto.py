@@ -12,14 +12,14 @@ class StrategyConditionDTO(BaseModel):
     策略條件 DTO
     用於 DTO 傳輸的策略條件結構
     """
-    id: Optional[str] = Field(None, description="條件 ID")
-    strategy_id: str = Field(..., description="策略 ID")
+    id: Optional[int] = Field(default=0, description="條件 ID（可選，如果不提供則由資料庫自動生成）")
+    strategy_id: int = Field(..., description="策略 ID")
     operator_code: str = Field(..., description="運算子代碼")
     left_type: str = Field(..., description="左運算元類型")
     left_value: str = Field(..., description="左運算元值")
     right_type: str = Field(..., description="右運算元類型")
     right_value: str = Field(..., description="右運算元值")
-    logic_node_id: str = Field(..., description="邏輯節點 ID")
+    logic_node_id: int = Field(..., description="邏輯節點 ID")
 
 
 class ManageStrategyGroupsAndConditionsInputDTO(BaseModel):
@@ -31,24 +31,24 @@ class ManageStrategyGroupsAndConditionsInputDTO(BaseModel):
     - group_name: 群組名稱
     - conditions: 條件列表
     """
-    group_id: Optional[str] = Field(None, description="群組 ID（新增時為 None）")
+    group_id: Optional[int] = Field(default=0, description="群組 ID（新增時為0，由資料庫自動生成）")
     group_name: str = Field(..., description="群組名稱")
     conditions: List[StrategyConditionDTO] = Field(default_factory=list, description="條件列表")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "group_id": "group-001",
+                "group_id": 0,
                 "group_name": "趨勢追蹤策略",
                 "conditions": [
                     {
-                        "strategy_id": "strategy-001",
+                        "strategy_id": 1,
                         "operator_code": "GT",
                         "left_type": "INDICATOR",
                         "left_value": "SMA(20)",
                         "right_type": "CONSTANT",
                         "right_value": "100",
-                        "logic_node_id": "node-001"
+                        "logic_node_id": 1
                     }
                 ]
             }
@@ -64,13 +64,13 @@ class ManageStrategyGroupsAndConditionsOutputDTO(BaseModel):
     - updated_group_id: 更新後的群組 ID
     """
     success: bool = Field(..., description="是否成功")
-    updated_group_id: str = Field(..., description="更新後的群組 ID")
+    updated_group_id: int = Field(..., description="更新後的群組 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
                 "success": True,
-                "updated_group_id": "group-001"
+                "updated_group_id": 1
             }
         }
 

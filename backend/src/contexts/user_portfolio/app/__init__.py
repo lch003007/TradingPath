@@ -4,10 +4,6 @@ UserPortfolio Application Layer
 """
 
 from .dtos import (
-    InitializeUserCapitalPoolInputDTO,
-    InitializeUserCapitalPoolOutputDTO,
-    UpdateCapitalPoolBalanceInputDTO,
-    UpdateCapitalPoolBalanceOutputDTO,
     ManageStrategyPositionInputDTO,
     ManageStrategyPositionOutputDTO,
     ProvidePositionSnapshotInputDTO,
@@ -15,8 +11,6 @@ from .dtos import (
 )
 
 from .services.use_cases import (
-    InitializeUserCapitalPoolUseCase,
-    UpdateCapitalPoolBalanceUseCase,
     ManageStrategyPositionUseCase,
     ProvidePositionSnapshotUseCase,
 )
@@ -30,17 +24,11 @@ from .errors import (
 
 __all__ = [
     # DTOs
-    "InitializeUserCapitalPoolInputDTO",
-    "InitializeUserCapitalPoolOutputDTO",
-    "UpdateCapitalPoolBalanceInputDTO",
-    "UpdateCapitalPoolBalanceOutputDTO",
     "ManageStrategyPositionInputDTO",
     "ManageStrategyPositionOutputDTO",
     "ProvidePositionSnapshotInputDTO",
     "ProvidePositionSnapshotOutputDTO",
     # Use Cases
-    "InitializeUserCapitalPoolUseCase",
-    "UpdateCapitalPoolBalanceUseCase",
     "ManageStrategyPositionUseCase",
     "ProvidePositionSnapshotUseCase",
     # Errors

@@ -13,11 +13,11 @@ class MonitorConfigDTO(BaseModel):
     
     用於在應用層傳輸監督設定資料
     """
-    monitor_config_id: str
-    user_id: str
-    strategy_id: str
+    monitor_config_id: int
+    user_id: int
+    strategy_id: int
     symbols: List[str]
-    stock_pool_id: Optional[str]
+    stock_pool_id: Optional[int]
     snapshot_stock_pool_symbols: List[str]
     execution_frequency: str
 
@@ -29,12 +29,12 @@ class GetMonitorConfigInputDTO(BaseModel):
     包含：
     - monitor_config_id: 監督設定 ID
     """
-    monitor_config_id: str = Field(..., description="監督設定 ID")
+    monitor_config_id: int = Field(..., description="監督設定 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "monitor_config_id": "monitor-config-001"
+                "monitor_config_id": 1
             }
         }
 
@@ -52,9 +52,9 @@ class GetMonitorConfigOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "config": {
-                    "monitor_config_id": "monitor-config-001",
-                    "user_id": "user-001",
-                    "strategy_id": "strategy-001",
+                    "monitor_config_id": 1,
+                    "user_id": 1,
+                    "strategy_id": 1,
                     "symbols": ["AAPL", "MSFT"],
                     "stock_pool_id": None,
                     "snapshot_stock_pool_symbols": [],

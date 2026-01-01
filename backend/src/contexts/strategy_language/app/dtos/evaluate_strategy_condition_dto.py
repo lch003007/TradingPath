@@ -14,13 +14,13 @@ class EvaluateStrategyConditionInputDTO(BaseModel):
     - condition_id: 條件 ID
     - symbol: 股票代碼
     """
-    condition_id: str = Field(..., description="條件 ID")
+    condition_id: int = Field(..., description="條件 ID")
     symbol: str = Field(..., description="股票代碼")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "condition_id": "condition-001",
+                "condition_id": 1,
                 "symbol": "AAPL"
             }
         }

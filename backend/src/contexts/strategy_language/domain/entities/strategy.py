@@ -16,27 +16,30 @@ class Strategy:
     完整策略定義，包含策略名稱、群組與邏輯樹根節點
     封裝策略的業務邏輯和狀態變更
     """
-    id: str
+    id: int
     name: str
-    group_id: str
-    root_logic_node_id: str
+    group_id: int  # 保留欄位以相容舊流程，但不再寫入 DB
+    buy_condition_group_id: int
+    sell_condition_group_id: int
     updated_at: datetime
+    deleted_at: Optional[datetime] = None
     
     @staticmethod
     def create(
         name: str,
-        group_id: str,
-        root_logic_node_id: str,
-        strategy_id: Optional[str] = None
+        buy_condition_group_id: int,
+        sell_condition_group_id: int,
+        strategy_id: Optional[int] = None,
+        deleted_at: Optional[datetime] = None,
     ) -> "Strategy":
         """
         建立新的策略實體
         
         Args:
             name: 策略名稱
-            group_id: 策略群組 ID
-            root_logic_node_id: 邏輯樹根節點 ID
-            strategy_id: 策略 ID（可選，如果不提供則由系統生成）
+            group_id: 策略群組 ID（整數）
+            root_logic_node_id: 邏輯樹根節點 ID（整數）
+            strategy_id: 策略 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 Strategy 實體
@@ -48,25 +51,27 @@ class Strategy:
         if not name or not name.strip():
             raise ValueError("Strategy name cannot be empty")
         
-        # 驗證群組 ID
-        if not group_id or not group_id.strip():
-            raise ValueError("Strategy group id cannot be empty")
+        # 群組欄位保留相容性（不再強制）
+        group_id = 0
+
+        # buy/sell condition group 允許缺省，後續可再補
+        if buy_condition_group_id is None or buy_condition_group_id <= 0:
+            buy_condition_group_id = 0
+        if sell_condition_group_id is None or sell_condition_group_id <= 0:
+            sell_condition_group_id = 0
         
-        # 驗證根節點 ID
-        if not root_logic_node_id or not root_logic_node_id.strip():
-            raise ValueError("Root logic node id cannot be empty")
-        
-        # 生成策略 ID（如果未提供）
-        if strategy_id is None:
-            import uuid
-            strategy_id = str(uuid.uuid4())
+        # strategy_id 可缺省，或 <=0 則交由 DB 產生
+        if strategy_id is None or strategy_id <= 0:
+            strategy_id = 0
         
         return Strategy(
-            id=strategy_id.strip(),
+            id=strategy_id,
             name=name.strip(),
-            group_id=group_id.strip(),
-            root_logic_node_id=root_logic_node_id.strip(),
-            updated_at=datetime.utcnow()
+            group_id=group_id,
+            buy_condition_group_id=buy_condition_group_id,
+            sell_condition_group_id=sell_condition_group_id,
+            updated_at=datetime.utcnow(),
+            deleted_at=deleted_at,
         )
     
     def update_name(self, new_name: str) -> None:
@@ -85,36 +90,16 @@ class Strategy:
         self.name = new_name.strip()
         self.updated_at = datetime.utcnow()
     
-    def update_root_logic_node(self, new_root_node_id: str) -> None:
-        """
-        更新邏輯樹根節點
-        
-        Args:
-            new_root_node_id: 新的根節點 ID
-            
-        Raises:
-            ValueError: 根節點 ID 不合法
-        """
-        if not new_root_node_id or not new_root_node_id.strip():
-            raise ValueError("Root logic node id cannot be empty")
-        
-        self.root_logic_node_id = new_root_node_id.strip()
+    def update_buy_condition_group(self, new_group_id: int) -> None:
+        if new_group_id is None or new_group_id <= 0:
+            raise ValueError("Buy condition group id must be a positive integer")
+        self.buy_condition_group_id = new_group_id
         self.updated_at = datetime.utcnow()
-    
-    def update_group(self, new_group_id: str) -> None:
-        """
-        更新策略群組
-        
-        Args:
-            new_group_id: 新的群組 ID
-            
-        Raises:
-            ValueError: 群組 ID 不合法
-        """
-        if not new_group_id or not new_group_id.strip():
-            raise ValueError("Strategy group id cannot be empty")
-        
-        self.group_id = new_group_id.strip()
+
+    def update_sell_condition_group(self, new_group_id: int) -> None:
+        if new_group_id is None or new_group_id <= 0:
+            raise ValueError("Sell condition group id must be a positive integer")
+        self.sell_condition_group_id = new_group_id
         self.updated_at = datetime.utcnow()
     
     def touch(self) -> None:
@@ -131,22 +116,26 @@ class Strategy:
             策略是否完整有效
         """
         return (
-            bool(self.id) and
+            self.id is not None and self.id > 0 and
             bool(self.name) and
-            bool(self.group_id) and
-            bool(self.root_logic_node_id) and
             self.updated_at is not None
         )
     
     def __str__(self) -> str:
         """字串表示"""
-        return f"Strategy(id='{self.id}', name='{self.name}', group_id='{self.group_id}')"
+        return (
+            f"Strategy(id={self.id}, name='{self.name}', "
+            f"buy_condition_group_id={self.buy_condition_group_id}, "
+            f"sell_condition_group_id={self.sell_condition_group_id})"
+        )
     
     def __repr__(self) -> str:
         """詳細字串表示"""
         return (
-            f"Strategy(id='{self.id}', name='{self.name}', group_id='{self.group_id}', "
-            f"root_logic_node_id='{self.root_logic_node_id}', updated_at={self.updated_at})"
+            f"Strategy(id={self.id}, name='{self.name}', "
+            f"buy_condition_group_id={self.buy_condition_group_id}, "
+            f"sell_condition_group_id={self.sell_condition_group_id}, "
+            f"updated_at={self.updated_at})"
         )
 
 

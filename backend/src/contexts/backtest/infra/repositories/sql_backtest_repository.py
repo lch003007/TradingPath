@@ -27,12 +27,12 @@ class SqlBacktestRepository(BaseRepository[BacktestTasksSchema], BacktestReposit
         """初始化 BacktestRepository"""
         super().__init__(BacktestTasksSchema)
     
-    def find_by_id(self, backtest_id: str) -> Optional[BacktestTaskEntity]:
+    def find_by_id(self, backtest_id: int) -> Optional[BacktestTaskEntity]:
         """
         根據 ID 查詢回測任務
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             回測任務實體，如果不存在則返回 None
@@ -47,12 +47,12 @@ class SqlBacktestRepository(BaseRepository[BacktestTasksSchema], BacktestReposit
                 logger.db_info(f"Fetch by backtest_id={backtest_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_strategy_id(self, strategy_id: str) -> List[BacktestTaskEntity]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[BacktestTaskEntity]:
         """
         根據策略 ID 查詢回測任務列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             回測任務實體列表
@@ -86,25 +86,37 @@ class SqlBacktestRepository(BaseRepository[BacktestTasksSchema], BacktestReposit
             backtest_task: 要儲存的回測任務實體
             
         Returns:
-            儲存後的回測任務實體
+            儲存後的回測任務實體（包含自動生成的 backtest_id）
         """
         with get_session() as session:
             try:
-                task_schema = session.query(BacktestTasksSchema).filter_by(
-                    backtest_id=backtest_task.backtest_id
-                ).first()
-                
-                if task_schema:
-                    # 更新現有任務
-                    self._update_schema_from_entity(task_schema, backtest_task)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} backtest_id={backtest_task.backtest_id}")
-                else:
-                    # 新增任務
+                # 如果 backtest_id 為 0 或 None，表示新實體，需要插入
+                if backtest_task.backtest_id == 0 or backtest_task.backtest_id is None:
                     task_schema = self._entity_to_schema(backtest_task)
+                    # 設置 backtest_id 為 None，讓資料庫自動生成
+                    task_schema.backtest_id = None
                     session.add(task_schema)
                     session.flush()
+                    # 更新實體的 backtest_id 為資料庫生成的值
+                    backtest_task.backtest_id = task_schema.backtest_id
                     logger.db_info(f"Insert success table={self.table_name} backtest_id={backtest_task.backtest_id}")
+                else:
+                    # 嘗試查詢現有任務
+                    task_schema = session.query(BacktestTasksSchema).filter_by(
+                        backtest_id=backtest_task.backtest_id
+                    ).first()
+                    
+                    if task_schema:
+                        # 更新現有任務
+                        self._update_schema_from_entity(task_schema, backtest_task)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} backtest_id={backtest_task.backtest_id}")
+                    else:
+                        # 如果不存在但 backtest_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        task_schema = self._entity_to_schema(backtest_task)
+                        session.add(task_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} backtest_id={backtest_task.backtest_id}")
                 
                 return backtest_task
                 
@@ -112,12 +124,12 @@ class SqlBacktestRepository(BaseRepository[BacktestTasksSchema], BacktestReposit
                 logger.db_error(f"Save failed table={self.table_name} backtest_id={backtest_task.backtest_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, backtest_id: str) -> bool:
+    def delete(self, backtest_id: int) -> bool:
         """
         刪除回測任務
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

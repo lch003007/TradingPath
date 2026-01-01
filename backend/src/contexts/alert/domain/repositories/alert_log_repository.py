@@ -37,12 +37,12 @@ class AlertLogRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, alert_id: str) -> Optional[AlertLog]:
+    def find_by_id(self, alert_id: int) -> Optional[AlertLog]:
         """
         根據 ID 查詢警報日誌
         
         Args:
-            alert_id: 警報 ID
+            alert_id: 警報 ID（整數）
             
         Returns:
             警報日誌實體，如果不存在則返回 None
@@ -52,14 +52,14 @@ class AlertLogRepository(ABC):
     @abstractmethod
     def find_by_monitor_config_id(
         self,
-        monitor_config_id: str,
+        monitor_config_id: int,
         limit: Optional[int] = None
     ) -> List[AlertLog]:
         """
         根據監督設定 ID 查詢警報日誌列表
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -70,14 +70,14 @@ class AlertLogRepository(ABC):
     @abstractmethod
     def find_by_strategy_id(
         self,
-        strategy_id: str,
+        strategy_id: int,
         limit: Optional[int] = None
     ) -> List[AlertLog]:
         """
         根據策略 ID 查詢警報日誌列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -137,12 +137,12 @@ class AlertLogRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, alert_id: str) -> bool:
+    def delete(self, alert_id: int) -> bool:
         """
         刪除警報日誌
         
         Args:
-            alert_id: 警報 ID
+            alert_id: 警報 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

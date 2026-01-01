@@ -14,10 +14,10 @@ class StrategyDTO(BaseModel):
     策略 DTO
     用於 DTO 傳輸的策略結構
     """
-    id: Optional[str] = Field(None, description="策略 ID")
+    id: Optional[int] = Field(default=0, description="策略 ID（可選，如果不提供則由資料庫自動生成）")
     name: str = Field(..., description="策略名稱")
-    group_id: str = Field(..., description="群組 ID")
-    root_logic_node_id: Optional[str] = Field(None, description="根邏輯節點 ID")
+    group_id: int = Field(..., description="群組 ID")
+    root_logic_node_id: Optional[int] = Field(None, description="根邏輯節點 ID")
 
 
 class StrategyGroupDTO(BaseModel):
@@ -25,7 +25,7 @@ class StrategyGroupDTO(BaseModel):
     策略群組 DTO
     用於 DTO 傳輸的策略群組結構
     """
-    id: Optional[str] = Field(None, description="群組 ID")
+    id: Optional[int] = Field(default=0, description="群組 ID（可選，如果不提供則由資料庫自動生成）")
     name: str = Field(..., description="群組名稱")
     description: Optional[str] = Field(None, description="群組描述")
 
@@ -49,13 +49,13 @@ class CreateStrategyDefinitionInputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "strategy": {
-                    "name": "Golden Cross Strategy",
-                    "group_id": "group-001"
+                    "name": "空殼策略（可搭配 strategy-rules）",
+                    "group_id": 1
                 },
                 "groups": [
                     {
-                        "name": "趨勢追蹤策略",
-                        "description": "基於趨勢的交易策略"
+                        "name": "技術策略群組",
+                        "description": "可選，若已有群組可省略並直接填 group_id"
                     }
                 ],
                 "conditions": [],
@@ -72,13 +72,13 @@ class CreateStrategyDefinitionOutputDTO(BaseModel):
     - strategy_id: 策略 ID
     - success: 是否成功
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     success: bool = Field(..., description="是否成功")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001",
+                "strategy_id": 1,
                 "success": True
             }
         }

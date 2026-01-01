@@ -127,6 +127,29 @@ class MarketDataSource(ABC):
             MarketSynchronizationError: 無法取得基本面資料
         """
         pass
+    
+    @abstractmethod
+    def get_kline_data_batch(
+        self,
+        symbols: List[str],
+        start_date: date,
+        end_date: date
+    ) -> List[KlineDaily]:
+        """
+        批次取得多個股票的 K 線資料
+        
+        Args:
+            symbols: 股票代碼列表
+            start_date: 開始日期
+            end_date: 結束日期
+            
+        Returns:
+            K 線資料列表（所有股票的資料合併在一起）
+            
+        Raises:
+            MarketSynchronizationError: 無法取得 K 線資料
+        """
+        pass
 
 
 

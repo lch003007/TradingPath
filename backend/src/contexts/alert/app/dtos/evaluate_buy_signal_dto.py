@@ -13,7 +13,7 @@ class StrategySignalDTO(BaseModel):
     
     用於在應用層傳輸策略訊號資料
     """
-    strategy_id: str
+    strategy_id: int
     symbol: str
     signal_type: str
     timestamp: str
@@ -27,13 +27,13 @@ class EvaluateBuySignalInputDTO(BaseModel):
     - strategy_id: 策略 ID
     - symbol: 股票代碼
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     symbol: str = Field(..., description="股票代碼")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001",
+                "strategy_id": 1,
                 "symbol": "AAPL"
             }
         }
@@ -52,7 +52,7 @@ class EvaluateBuySignalOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "signal": {
-                    "strategy_id": "strategy-001",
+                    "strategy_id": 1,
                     "symbol": "AAPL",
                     "signal_type": "BUY",
                     "timestamp": "2024-01-15T10:30:00"

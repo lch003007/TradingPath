@@ -3,8 +3,8 @@ calculate_technical_indicator_dto.py - 計算技術指標 DTO
 定義計算技術指標的輸入和輸出 DTO
 """
 
-from pydantic import BaseModel, Field
-from datetime import date
+from pydantic import BaseModel, Field, ConfigDict
+from datetime import date as dt_date
 from typing import Dict
 
 
@@ -19,12 +19,12 @@ class CalculateTechnicalIndicatorInputDTO(BaseModel):
     - parameters: 指標參數字典（例如 {"period": 20}）
     """
     symbol: str = Field(..., description="股票代碼")
-    date: date = Field(..., description="日期")
+    date: dt_date = Field(..., description="日期")
     indicator_name: str = Field(..., description="指標名稱")
     parameters: Dict[str, float] = Field(..., description="指標參數字典")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "symbol": "AAPL",
                 "date": "2024-01-15",
@@ -32,6 +32,7 @@ class CalculateTechnicalIndicatorInputDTO(BaseModel):
                 "parameters": {"period": 20}
             }
         }
+    )
 
 
 class CalculateTechnicalIndicatorOutputDTO(BaseModel):
@@ -43,12 +44,13 @@ class CalculateTechnicalIndicatorOutputDTO(BaseModel):
     """
     value: float = Field(..., description="指標計算結果值")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "value": 150.5
             }
         }
+    )
 
 
 

@@ -24,12 +24,12 @@ class StrategyEvaluationService:
     實際實作應在 Infrastructure 層提供適配器，調用 StrategyLanguage Context
     """
     
-    def evaluate_buy_signal(self, strategy_id: str, symbol: str) -> Optional[StrategySignal]:
+    def evaluate_buy_signal(self, strategy_id: int, symbol: str) -> Optional[StrategySignal]:
         """
         評估買入訊號
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -48,12 +48,12 @@ class StrategyEvaluationService:
             "請在 Infrastructure 層提供適配器，調用 StrategyLanguage Context 的服務。"
         )
     
-    def evaluate_sell_signal(self, strategy_id: str, symbol: str) -> Optional[StrategySignal]:
+    def evaluate_sell_signal(self, strategy_id: int, symbol: str) -> Optional[StrategySignal]:
         """
         評估賣出訊號
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -115,9 +115,9 @@ class EvaluateBuySignalUseCase:
         logger.info(f"EvaluateBuySignalUseCase.execute - 開始評估買入訊號 strategy_id={input_dto.strategy_id} symbol={input_dto.symbol}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.strategy_id or not input_dto.strategy_id.strip():
-                raise AlertValidationError("策略 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
+            if input_dto.strategy_id is None or input_dto.strategy_id <= 0:
+                raise AlertValidationError("策略 ID 不可為空且必須是正整數")
             
             if not input_dto.symbol or not input_dto.symbol.strip():
                 raise AlertValidationError("股票代碼不可為空")

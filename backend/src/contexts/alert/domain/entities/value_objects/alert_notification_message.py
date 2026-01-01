@@ -28,8 +28,8 @@ class AlertNotificationMessage:
     - 通知服務使用此值物件發送推播通知
     - 記錄服務使用此值物件記錄通知歷史
     """
-    monitor_config_id: str
-    strategy_id: str
+    monitor_config_id: int
+    strategy_id: int
     symbol: str
     signal_type: SignalType
     message: str
@@ -38,8 +38,8 @@ class AlertNotificationMessage:
     
     @staticmethod
     def create(
-        monitor_config_id: str,
-        strategy_id: str,
+        monitor_config_id: int,
+        strategy_id: int,
         symbol: str,
         signal_type: SignalType,
         message: str,
@@ -50,8 +50,8 @@ class AlertNotificationMessage:
         建立新的 AlertNotificationMessage 值物件
         
         Args:
-            monitor_config_id: 監督設定 ID
-            strategy_id: 策略 ID
+            monitor_config_id: 監督設定 ID（整數）
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             signal_type: 訊號類型（SignalType 值物件）
             message: 通知訊息
@@ -65,12 +65,12 @@ class AlertNotificationMessage:
             ValueError: 通知訊息資料不合法
         """
         # 驗證監督設定 ID
-        if not monitor_config_id or not monitor_config_id.strip():
-            raise ValueError("Monitor config ID cannot be empty")
+        if monitor_config_id is None or monitor_config_id <= 0:
+            raise ValueError("Monitor config ID must be a positive integer")
         
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise ValueError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise ValueError("Strategy ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -89,8 +89,8 @@ class AlertNotificationMessage:
             timestamp = datetime.utcnow()
         
         return AlertNotificationMessage(
-            monitor_config_id=monitor_config_id.strip(),
-            strategy_id=strategy_id.strip(),
+            monitor_config_id=monitor_config_id,
+            strategy_id=strategy_id,
             symbol=symbol.strip().upper(),
             signal_type=signal_type,
             message=message.strip(),

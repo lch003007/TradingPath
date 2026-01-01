@@ -39,12 +39,13 @@ class CreateUserStockPoolUseCase:
         self.user_stock_pool_repository = user_stock_pool_repository
     
     @handle_app_errors
-    def execute(self, input_dto: CreateUserStockPoolInputDTO) -> CreateUserStockPoolOutputDTO:
+    def execute(self, input_dto: CreateUserStockPoolInputDTO, user_id: int) -> CreateUserStockPoolOutputDTO:
         """
         執行建立使用者股票池流程
         
         Args:
             input_dto: 建立使用者股票池輸入 DTO
+            user_id: 使用者 ID（從 JWT token 提取）
             
         Returns:
             CreateUserStockPoolOutputDTO: 建立使用者股票池輸出 DTO
@@ -52,13 +53,13 @@ class CreateUserStockPoolUseCase:
         Raises:
             StockPoolValidationError: 股票池資料驗證失敗
         """
-        logger.info(f"CreateUserStockPoolUseCase.execute - 開始建立使用者股票池 user_id={input_dto.user_id} name={input_dto.name}")
+        logger.info(f"CreateUserStockPoolUseCase.execute - 開始建立使用者股票池 user_id={user_id} name={input_dto.name}")
         
         try:
             # 驗證池名稱與 symbols 合法性（由 Domain 層處理）
             # 建立 UserStockPool entity
             pool = UserStockPool.create(
-                user_id=input_dto.user_id,
+                user_id=user_id,
                 name=input_dto.name,
                 symbols=input_dto.symbols if input_dto.symbols else []
             )

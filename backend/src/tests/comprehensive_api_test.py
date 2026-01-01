@@ -10,7 +10,7 @@ import time
 from typing import Dict, Any
 
 class ComprehensiveAPITest:
-    def __init__(self, base_url: str = "http://localhost:8000"):
+    def __init__(self, base_url: str = "http://localhost:8001"):
         self.base_url = base_url
         self.test_user_id = None
         self.access_token = None

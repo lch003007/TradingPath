@@ -27,7 +27,7 @@ class PositionSnapshot:
     - 監督服務需要持倉快照
     - 報表服務需要持倉快照
     """
-    strategy_id: str
+    strategy_id: int
     symbol: str
     quantity: float
     avg_price: float
@@ -36,7 +36,7 @@ class PositionSnapshot:
     
     @staticmethod
     def create(
-        strategy_id: str,
+        strategy_id: int,
         symbol: str,
         quantity: float,
         avg_price: float,
@@ -47,7 +47,7 @@ class PositionSnapshot:
         建立新的持倉快照
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             quantity: 持倉數量
             avg_price: 平均價格
@@ -61,8 +61,8 @@ class PositionSnapshot:
             ValueError: 快照資料不合法
         """
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise ValueError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise ValueError("Strategy ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -89,7 +89,7 @@ class PositionSnapshot:
             fetched_at = datetime.utcnow()
         
         return PositionSnapshot(
-            strategy_id=strategy_id.strip(),
+            strategy_id=strategy_id,
             symbol=symbol.strip().upper(),
             quantity=quantity,
             avg_price=avg_price,

@@ -1,22 +1,31 @@
 {
   "data": [
     {
-      "backtest_id": "backtest-001",
+      "backtest_id": null,
       "win_rate": 0.6,
       "max_drawdown": 0.05,
-      "total_return": 0.15
+      "total_return": 0.15,
+      "annualized_return": 0.18,
+      "max_single_gain": 0.25,
+      "max_single_loss": -0.12
     },
     {
-      "backtest_id": "backtest-002",
+      "backtest_id": null,
       "win_rate": 0.45,
       "max_drawdown": 0.1,
-      "total_return": -0.05
+      "total_return": -0.05,
+      "annualized_return": -0.03,
+      "max_single_gain": 0.12,
+      "max_single_loss": -0.2
     },
     {
-      "backtest_id": "backtest-003",
+      "backtest_id": null,
       "win_rate": 0.55,
       "max_drawdown": 0.08,
-      "total_return": 0.08
+      "total_return": 0.08,
+      "annualized_return": 0.1,
+      "max_single_gain": 0.18,
+      "max_single_loss": -0.1
     }
   ]
 }

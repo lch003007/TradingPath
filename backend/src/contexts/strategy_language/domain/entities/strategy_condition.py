@@ -18,32 +18,32 @@ class StrategyCondition:
     策略條件，包含左右 Operand 與運算子
     封裝策略條件的業務邏輯和驗證
     """
-    id: str
-    strategy_id: str
+    id: int
+    strategy_id: int
     operator: StrategyOperator
     left_operand: StrategyOperand
     right_operand: StrategyOperand
-    logic_node_id: str
+    logic_node_id: int
     
     @staticmethod
     def create(
-        strategy_id: str,
+        strategy_id: int,
         operator: StrategyOperator,
         left_operand: StrategyOperand,
         right_operand: StrategyOperand,
-        logic_node_id: str,
-        condition_id: Optional[str] = None
+        logic_node_id: int,
+        condition_id: Optional[int] = None
     ) -> "StrategyCondition":
         """
         建立新的策略條件實體
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             operator: 運算子
             left_operand: 左運算元
             right_operand: 右運算元
-            logic_node_id: 邏輯節點 ID
-            condition_id: 條件 ID（可選，如果不提供則由系統生成）
+            logic_node_id: 邏輯節點 ID（整數）
+            condition_id: 條件 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 StrategyCondition 實體
@@ -52,8 +52,8 @@ class StrategyCondition:
             ValueError: 條件資料不合法
         """
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise ValueError("Strategy id cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise ValueError("Strategy id must be a positive integer")
         
         # 驗證運算子
         if not isinstance(operator, StrategyOperator):
@@ -67,8 +67,8 @@ class StrategyCondition:
             raise ValueError("Right operand must be a StrategyOperand instance")
         
         # 驗證邏輯節點 ID
-        if not logic_node_id or not logic_node_id.strip():
-            raise ValueError("Logic node id cannot be empty")
+        if logic_node_id is None or logic_node_id <= 0:
+            raise ValueError("Logic node id must be a positive integer")
         
         # 驗證運算子類型（比較運算子需要兩個運算元）
         if operator.is_comparison_operator():
@@ -79,18 +79,21 @@ class StrategyCondition:
             # NOT 運算子可能需要特殊處理，這裡簡化為也需要兩個運算元
             pass
         
-        # 生成條件 ID（如果未提供）
+        # 驗證 condition_id（如果提供）
+        if condition_id is not None and condition_id <= 0:
+            raise ValueError("Condition id must be a positive integer if provided")
+        
+        # 如果未提供 condition_id，則設為 0（讓資料庫自動生成）
         if condition_id is None:
-            import uuid
-            condition_id = str(uuid.uuid4())
+            condition_id = 0
         
         return StrategyCondition(
-            id=condition_id.strip(),
-            strategy_id=strategy_id.strip(),
+            id=condition_id,
+            strategy_id=strategy_id,
             operator=operator,
             left_operand=left_operand,
             right_operand=right_operand,
-            logic_node_id=logic_node_id.strip()
+            logic_node_id=logic_node_id
         )
     
     def update_operator(self, new_operator: StrategyOperator) -> None:
@@ -146,27 +149,27 @@ class StrategyCondition:
             條件是否完整有效
         """
         return (
-            bool(self.id) and
-            bool(self.strategy_id) and
+            self.id is not None and self.id > 0 and
+            self.strategy_id is not None and self.strategy_id > 0 and
             self.operator is not None and
             self.left_operand is not None and
             self.right_operand is not None and
-            bool(self.logic_node_id)
+            self.logic_node_id is not None and self.logic_node_id > 0
         )
     
     def __str__(self) -> str:
         """字串表示"""
         return (
-            f"StrategyCondition(id='{self.id}', strategy_id='{self.strategy_id}', "
+            f"StrategyCondition(id={self.id}, strategy_id={self.strategy_id}, "
             f"operator={self.operator.code})"
         )
     
     def __repr__(self) -> str:
         """詳細字串表示"""
         return (
-            f"StrategyCondition(id='{self.id}', strategy_id='{self.strategy_id}', "
+            f"StrategyCondition(id={self.id}, strategy_id={self.strategy_id}, "
             f"operator={self.operator}, left_operand={self.left_operand}, "
-            f"right_operand={self.right_operand}, logic_node_id='{self.logic_node_id}')"
+            f"right_operand={self.right_operand}, logic_node_id={self.logic_node_id})"
         )
 
 

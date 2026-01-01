@@ -33,7 +33,7 @@ class PositionSnapshot:
     - 查詢特定日期的持倉狀態時
     - 計算資金曲線時
     """
-    backtest_id: str
+    backtest_id: int
     symbol: str
     date: date
     quantity: float
@@ -42,7 +42,7 @@ class PositionSnapshot:
     
     @staticmethod
     def create(
-        backtest_id: str,
+        backtest_id: int,
         symbol: str,
         date: date,
         quantity: float,
@@ -53,7 +53,7 @@ class PositionSnapshot:
         建立新的持倉快照實體
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             symbol: 股票代碼
             date: 日期
             quantity: 持倉數量（必須 >= 0）
@@ -67,8 +67,8 @@ class PositionSnapshot:
             PositionSnapshotError: 持倉快照資料不合法
         """
         # 驗證回測任務 ID
-        if not backtest_id or not backtest_id.strip():
-            raise PositionSnapshotError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise PositionSnapshotError("Backtest ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -91,7 +91,7 @@ class PositionSnapshot:
                 raise PositionSnapshotError(f"Value must be greater than or equal to 0, got {value}")
         
         return PositionSnapshot(
-            backtest_id=backtest_id.strip(),
+            backtest_id=backtest_id,
             symbol=symbol.strip().upper(),
             date=date,
             quantity=quantity,

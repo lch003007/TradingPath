@@ -29,12 +29,12 @@ class SqlAlertLogRepository(BaseRepository[AlertLogsSchema], AlertLogRepository)
         """初始化 AlertLog Repository"""
         super().__init__(AlertLogsSchema)
     
-    def find_by_id(self, alert_id: str) -> Optional[AlertLogEntity]:
+    def find_by_id(self, alert_id: int) -> Optional[AlertLogEntity]:
         """
         根據 ID 查詢警報日誌
         
         Args:
-            alert_id: 警報 ID
+            alert_id: 警報 ID（整數）
             
         Returns:
             警報日誌實體，如果不存在則返回 None
@@ -51,14 +51,14 @@ class SqlAlertLogRepository(BaseRepository[AlertLogsSchema], AlertLogRepository)
     
     def find_by_monitor_config_id(
         self,
-        monitor_config_id: str,
+        monitor_config_id: int,
         limit: Optional[int] = None
     ) -> List[AlertLogEntity]:
         """
         根據監督設定 ID 查詢警報日誌列表
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -78,14 +78,14 @@ class SqlAlertLogRepository(BaseRepository[AlertLogsSchema], AlertLogRepository)
     
     def find_by_strategy_id(
         self,
-        strategy_id: str,
+        strategy_id: int,
         limit: Optional[int] = None
     ) -> List[AlertLogEntity]:
         """
         根據策略 ID 查詢警報日誌列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -192,23 +192,35 @@ class SqlAlertLogRepository(BaseRepository[AlertLogsSchema], AlertLogRepository)
             alert_log: 要儲存的警報日誌實體
             
         Returns:
-            儲存後的警報日誌實體
+            儲存後的警報日誌實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                alert_schema = session.query(AlertLogsSchema).filter_by(alert_id=alert_log.alert_id).first()
-                
-                if alert_schema:
-                    # 更新現有警報日誌
-                    self._update_schema_from_entity(alert_schema, alert_log)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} alert_id={alert_log.alert_id}")
-                else:
-                    # 新增警報日誌
+                # 如果 alert_id 為 0 或 None，表示新實體，需要插入
+                if alert_log.alert_id == 0 or alert_log.alert_id is None:
                     alert_schema = self._entity_to_schema(alert_log)
+                    # 設置 alert_id 為 None，讓資料庫自動生成
+                    alert_schema.alert_id = None
                     session.add(alert_schema)
                     session.flush()
+                    # 更新實體的 alert_id 為資料庫生成的值
+                    alert_log.alert_id = alert_schema.alert_id
                     logger.db_info(f"Insert success table={self.table_name} alert_id={alert_log.alert_id}")
+                else:
+                    # 嘗試查詢現有警報日誌
+                    alert_schema = session.query(AlertLogsSchema).filter_by(alert_id=alert_log.alert_id).first()
+                    
+                    if alert_schema:
+                        # 更新現有警報日誌
+                        self._update_schema_from_entity(alert_schema, alert_log)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} alert_id={alert_log.alert_id}")
+                    else:
+                        # 如果不存在但 alert_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        alert_schema = self._entity_to_schema(alert_log)
+                        session.add(alert_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} alert_id={alert_log.alert_id}")
                 
                 return alert_log
                 
@@ -216,12 +228,12 @@ class SqlAlertLogRepository(BaseRepository[AlertLogsSchema], AlertLogRepository)
                 logger.db_error(f"Save failed table={self.table_name} alert_id={alert_log.alert_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, alert_id: str) -> bool:
+    def delete(self, alert_id: int) -> bool:
         """
         刪除警報日誌
         
         Args:
-            alert_id: 警報 ID
+            alert_id: 警報 ID（整數）
             
         Returns:
             是否成功刪除

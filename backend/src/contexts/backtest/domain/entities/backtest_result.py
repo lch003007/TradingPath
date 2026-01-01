@@ -27,23 +27,29 @@ class BacktestResult:
     - 查詢回測結果時
     - 比較不同回測結果時
     """
-    backtest_id: str
+    backtest_id: int
     win_rate: float
     max_drawdown: float
     total_return: float
+    annualized_return: Optional[float] = None
+    max_single_gain: Optional[float] = None
+    max_single_loss: Optional[float] = None
     
     @staticmethod
     def create(
-        backtest_id: str,
+        backtest_id: int,
         win_rate: float,
         max_drawdown: float,
-        total_return: float
+        total_return: float,
+        annualized_return: Optional[float] = None,
+        max_single_gain: Optional[float] = None,
+        max_single_loss: Optional[float] = None
     ) -> "BacktestResult":
         """
         建立新的回測結果實體
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             win_rate: 勝率（0.0 到 1.0 之間）
             max_drawdown: 最大回撤（必須 >= 0）
             total_return: 總報酬率（可以是負數）
@@ -55,8 +61,8 @@ class BacktestResult:
             BacktestResultError: 回測結果資料不合法
         """
         # 驗證回測任務 ID
-        if not backtest_id or not backtest_id.strip():
-            raise BacktestResultError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise BacktestResultError("Backtest ID must be a positive integer")
         
         # 驗證勝率（應該在 0.0 到 1.0 之間）
         if win_rate < 0.0 or win_rate > 1.0:
@@ -66,11 +72,19 @@ class BacktestResult:
         if max_drawdown < 0:
             raise BacktestResultError(f"Max drawdown must be greater than or equal to 0, got {max_drawdown}")
         
+        # optional fields basic sanity (不嚴格限制，允許 None)
+        # annualized_return 可為任意 float
+        # max_single_gain 可為任意 float（通常 >=0）
+        # max_single_loss 可為任意 float（通常 <=0）
+        
         return BacktestResult(
-            backtest_id=backtest_id.strip(),
+            backtest_id=backtest_id,
             win_rate=win_rate,
             max_drawdown=max_drawdown,
-            total_return=total_return
+            total_return=total_return,
+            annualized_return=annualized_return,
+            max_single_gain=max_single_gain,
+            max_single_loss=max_single_loss
         )
     
     def get_win_rate_percentage(self) -> float:

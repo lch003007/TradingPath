@@ -1,64 +1,71 @@
 """
-StrategyLanguage DTOs
-策略語言資料傳輸物件
+StrategyLanguage DTOs (V2)
 """
 
-from .create_strategy_logic_tree_dto import (
-    CreateStrategyLogicTreeInputDTO,
-    CreateStrategyLogicTreeOutputDTO,
+from .condition_dto import (
+    CreateConditionInputDTO,
+    UpdateConditionInputDTO,
+    ConditionDTO,
+    ListConditionsOutputDTO,
+    DeleteConditionOutputDTO,
 )
-from .manage_strategy_groups_and_conditions_dto import (
-    ManageStrategyGroupsAndConditionsInputDTO,
-    ManageStrategyGroupsAndConditionsOutputDTO,
+from .condition_group_dto import (
+    CreateConditionGroupInputDTO,
+    UpdateConditionGroupInputDTO,
+    ConditionGroupDTO,
+    ListConditionGroupsOutputDTO,
+    DeleteConditionGroupOutputDTO,
 )
-from .parse_strategy_operator_dto import (
-    ParseStrategyOperatorInputDTO,
-    ParseStrategyOperatorOutputDTO,
+from .strategy_v2_dto import (
+    CreateStrategyInputDTO,
+    UpdateStrategyInputDTO,
+    StrategyDTO,
+    ListStrategiesOutputDTO,
+    DeleteStrategyOutputDTO,
+    EvaluateStrategyInputDTO,
+    EvaluateStrategyOutputDTO,
+    GetRequiredIndicatorsInputDTO,
+    GetRequiredIndicatorsOutputDTO,
 )
-from .parse_strategy_operand_dto import (
-    ParseStrategyOperandInputDTO,
-    ParseStrategyOperandOutputDTO,
-)
-from .validate_strategy_integrity_dto import (
-    ValidateStrategyIntegrityInputDTO,
-    ValidateStrategyIntegrityOutputDTO,
-)
-from .evaluate_strategy_condition_dto import (
-    EvaluateStrategyConditionInputDTO,
-    EvaluateStrategyConditionOutputDTO,
-)
-from .create_strategy_definition_dto import (
-    CreateStrategyDefinitionInputDTO,
-    CreateStrategyDefinitionOutputDTO,
-)
-from .update_strategy_definition_dto import (
-    UpdateStrategyDefinitionInputDTO,
-    UpdateStrategyDefinitionOutputDTO,
-)
-from .get_strategy_definition_dto import (
-    GetStrategyDefinitionInputDTO,
-    GetStrategyDefinitionOutputDTO,
+from .strategy_group_dto import (
+    CreateStrategyGroupInputDTO,
+    UpdateStrategyGroupInputDTO,
+    StrategyGroupDTO,
+    ListStrategyGroupsOutputDTO,
+    DeleteStrategyGroupOutputDTO,
+    AddStrategyToGroupInputDTO,
+    RemoveStrategyFromGroupInputDTO,
+    StrategyGroupMemberDTO,
+    ListStrategyGroupMembersOutputDTO,
 )
 
 __all__ = [
-    "CreateStrategyLogicTreeInputDTO",
-    "CreateStrategyLogicTreeOutputDTO",
-    "ManageStrategyGroupsAndConditionsInputDTO",
-    "ManageStrategyGroupsAndConditionsOutputDTO",
-    "ParseStrategyOperatorInputDTO",
-    "ParseStrategyOperatorOutputDTO",
-    "ParseStrategyOperandInputDTO",
-    "ParseStrategyOperandOutputDTO",
-    "ValidateStrategyIntegrityInputDTO",
-    "ValidateStrategyIntegrityOutputDTO",
-    "EvaluateStrategyConditionInputDTO",
-    "EvaluateStrategyConditionOutputDTO",
-    "CreateStrategyDefinitionInputDTO",
-    "CreateStrategyDefinitionOutputDTO",
-    "UpdateStrategyDefinitionInputDTO",
-    "UpdateStrategyDefinitionOutputDTO",
-    "GetStrategyDefinitionInputDTO",
-    "GetStrategyDefinitionOutputDTO",
+    "CreateConditionInputDTO",
+    "UpdateConditionInputDTO",
+    "ConditionDTO",
+    "ListConditionsOutputDTO",
+    "DeleteConditionOutputDTO",
+    "CreateConditionGroupInputDTO",
+    "UpdateConditionGroupInputDTO",
+    "ConditionGroupDTO",
+    "ListConditionGroupsOutputDTO",
+    "DeleteConditionGroupOutputDTO",
+    "CreateStrategyInputDTO",
+    "UpdateStrategyInputDTO",
+    "StrategyDTO",
+    "ListStrategiesOutputDTO",
+    "DeleteStrategyOutputDTO",
+    "EvaluateStrategyInputDTO",
+    "EvaluateStrategyOutputDTO",
+    "GetRequiredIndicatorsInputDTO",
+    "GetRequiredIndicatorsOutputDTO",
+    "CreateStrategyGroupInputDTO",
+    "UpdateStrategyGroupInputDTO",
+    "StrategyGroupDTO",
+    "ListStrategyGroupsOutputDTO",
+    "DeleteStrategyGroupOutputDTO",
+    "AddStrategyToGroupInputDTO",
+    "RemoveStrategyFromGroupInputDTO",
+    "StrategyGroupMemberDTO",
+    "ListStrategyGroupMembersOutputDTO",
 ]
-
-

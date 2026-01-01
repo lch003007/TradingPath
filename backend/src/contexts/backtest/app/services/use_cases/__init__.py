@@ -13,6 +13,15 @@ from .calculate_daily_position_state_use_case import CalculateDailyPositionState
 from .simulate_buy_action_use_case import SimulateBuyActionUseCase
 from .simulate_sell_action_use_case import SimulateSellActionUseCase
 from .execute_bar_by_bar_backtest_use_case import ExecuteBarByBarBacktestUseCase
+from .create_backtest_task_use_case import CreateBacktestTaskUseCase
+from .query_backtest_results_use_case import QueryBacktestResultsUseCase
+from .get_backtest_capital_configs_use_case import GetBacktestCapitalConfigsUseCase
+from .get_backtest_capital_config_use_case import GetBacktestCapitalConfigUseCase
+from .create_backtest_capital_config_use_case import CreateBacktestCapitalConfigUseCase
+from .update_backtest_capital_config_use_case import UpdateBacktestCapitalConfigUseCase
+from .delete_backtest_capital_config_use_case import DeleteBacktestCapitalConfigUseCase
+from .execute_stock_pool_backtest_use_case import ExecuteStockPoolBacktestUseCase
+from .filter_stocks_by_backtest_use_case import FilterStocksByBacktestUseCase
 
 __all__ = [
     # Use Cases
@@ -26,5 +35,14 @@ __all__ = [
     "SimulateBuyActionUseCase",
     "SimulateSellActionUseCase",
     "ExecuteBarByBarBacktestUseCase",
+    "CreateBacktestTaskUseCase",
+    "QueryBacktestResultsUseCase",
+    "GetBacktestCapitalConfigsUseCase",
+    "GetBacktestCapitalConfigUseCase",
+    "CreateBacktestCapitalConfigUseCase",
+    "UpdateBacktestCapitalConfigUseCase",
+    "DeleteBacktestCapitalConfigUseCase",
+    "ExecuteStockPoolBacktestUseCase",
+    "FilterStocksByBacktestUseCase",
 ]
 

@@ -1,45 +1,46 @@
 {
   "data": [
     {
-      "id": "node-001",
+      "id": null,
       "parent_id": null,
-      "children_ids": ["node-001-1", "node-001-2"],
-      "condition_id": null
+      "children_ids": [2, 3],
+      "condition_id": null,
+      "aggregation": "AND"
     },
     {
-      "id": "node-001-1",
-      "parent_id": "node-001",
+      "id": null,
+      "parent_id": 1,
       "children_ids": [],
-      "condition_id": "condition-001"
+      "condition_id": 1,
+      "aggregation": "AND"
     },
     {
-      "id": "node-001-2",
-      "parent_id": "node-001",
+      "id": null,
+      "parent_id": 1,
       "children_ids": [],
-      "condition_id": "condition-002"
+      "condition_id": 2,
+      "aggregation": "AND"
     },
     {
-      "id": "node-002",
+      "id": null,
       "parent_id": null,
-      "children_ids": ["node-002-1"],
-      "condition_id": null
+      "children_ids": [5],
+      "condition_id": null,
+      "aggregation": "AND"
     },
     {
-      "id": "node-002-1",
-      "parent_id": "node-002",
+      "id": null,
+      "parent_id": 4,
       "children_ids": [],
-      "condition_id": "condition-003"
+      "condition_id": 3,
+      "aggregation": "AND"
     },
     {
-      "id": "node-003",
+      "id": null,
       "parent_id": null,
       "children_ids": [],
-      "condition_id": "condition-004"
+      "condition_id": 4,
+      "aggregation": "AND"
     }
   ]
 }
-
-
-
-
-

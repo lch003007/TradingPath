@@ -23,9 +23,9 @@ class StrategyPosition:
     - 追蹤持倉的更新時間
     - 計算持倉價值
     """
-    position_id: str
-    strategy_id: str
-    user_id: str
+    position_id: int
+    strategy_id: int
+    user_id: int
     symbol: str
     quantity: float
     avg_price: float
@@ -33,23 +33,23 @@ class StrategyPosition:
     
     @staticmethod
     def create(
-        strategy_id: str,
-        user_id: str,
+        strategy_id: int,
+        user_id: int,
         symbol: str,
         quantity: float,
         avg_price: float,
-        position_id: Optional[str] = None
+        position_id: Optional[int] = None
     ) -> "StrategyPosition":
         """
         建立新的策略持倉實體
         
         Args:
-            strategy_id: 策略 ID
-            user_id: 使用者 ID
+            strategy_id: 策略 ID（整數）
+            user_id: 使用者 ID（整數）
             symbol: 股票代碼
             quantity: 持倉數量
             avg_price: 平均價格
-            position_id: 持倉 ID（可選，如果不提供則由系統生成）
+            position_id: 持倉 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 StrategyPosition 實體
@@ -58,12 +58,12 @@ class StrategyPosition:
             ValueError: 持倉資料不合法
         """
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise ValueError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise ValueError("Strategy ID must be a positive integer")
         
         # 驗證使用者 ID
-        if not user_id or not user_id.strip():
-            raise ValueError("User ID cannot be empty")
+        if user_id is None or user_id <= 0:
+            raise ValueError("User ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -77,15 +77,18 @@ class StrategyPosition:
         if avg_price < 0:
             raise ValueError("Average price cannot be negative")
         
-        # 生成持倉 ID（如果未提供）
+        # 驗證 position_id（如果提供）
+        if position_id is not None and position_id <= 0:
+            raise ValueError("Position ID must be a positive integer if provided")
+        
+        # 如果未提供 position_id，則設為 0（讓資料庫自動生成）
         if position_id is None:
-            import uuid
-            position_id = str(uuid.uuid4())
+            position_id = 0
         
         return StrategyPosition(
-            position_id=position_id.strip(),
-            strategy_id=strategy_id.strip(),
-            user_id=user_id.strip(),
+            position_id=position_id,
+            strategy_id=strategy_id,
+            user_id=user_id,
             symbol=symbol.strip().upper(),
             quantity=quantity,
             avg_price=avg_price,

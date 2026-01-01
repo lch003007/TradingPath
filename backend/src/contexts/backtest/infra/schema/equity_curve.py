@@ -3,7 +3,7 @@ equity_curve.py - EquityCurve ORM 模型
 定義資金曲線資料表結構
 """
 
-from sqlalchemy import Column, String, Date, Float, PrimaryKeyConstraint
+from sqlalchemy import Column, String, Integer, Date, Float, PrimaryKeyConstraint
 from src.core.db.connection import Base
 
 
@@ -17,7 +17,7 @@ class EquityCurve(Base):
     __tablename__ = "equity_curve"
     
     # 複合主鍵
-    backtest_id = Column(String, nullable=False, index=True)
+    backtest_id = Column(Integer, nullable=False, index=True)
     date = Column(Date, nullable=False, index=True)
     
     # 資金資訊
@@ -30,5 +30,5 @@ class EquityCurve(Base):
     )
     
     def __repr__(self):
-        return f"<EquityCurve(backtest_id='{self.backtest_id}', date='{self.date}', equity={self.equity})>"
+        return f"<EquityCurve(backtest_id={self.backtest_id}, date={self.date}, equity={self.equity})>"
 

@@ -16,7 +16,7 @@ class APIConfig(BaseSettings):
     
     # 伺服器設定
     host: str = Field(default="0.0.0.0", env="API_HOST")
-    port: int = Field(default=8000, env="API_PORT")
+    port: int = Field(default=8001, env="API_PORT")
     
     # API 版本設定
     version: str = Field(default="v1", env="API_VERSION")

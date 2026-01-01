@@ -35,23 +35,35 @@ class SqlUserStockPoolRepository(BaseRepository[UserStockPoolsSchema], UserStock
             stock_pool: 要儲存的使用者股票池實體
             
         Returns:
-            儲存後的使用者股票池實體
+            儲存後的使用者股票池實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                pool_schema = session.query(UserStockPoolsSchema).filter_by(pool_id=stock_pool.pool_id).first()
-                
-                if pool_schema:
-                    # 更新現有股票池
-                    self._update_schema_from_entity(pool_schema, stock_pool)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} pool_id={stock_pool.pool_id}")
-                else:
-                    # 新增股票池
+                # 如果 pool_id 為 0 或 None，表示新實體，需要插入
+                if stock_pool.pool_id == 0 or stock_pool.pool_id is None:
                     pool_schema = self._entity_to_schema(stock_pool)
+                    # 設置 pool_id 為 None，讓資料庫自動生成
+                    pool_schema.pool_id = None
                     session.add(pool_schema)
                     session.flush()
+                    # 更新實體的 pool_id 為資料庫生成的值
+                    stock_pool.pool_id = pool_schema.pool_id
                     logger.db_info(f"Insert success table={self.table_name} pool_id={stock_pool.pool_id}")
+                else:
+                    # 嘗試查詢現有股票池
+                    pool_schema = session.query(UserStockPoolsSchema).filter_by(pool_id=stock_pool.pool_id).first()
+                    
+                    if pool_schema:
+                        # 更新現有股票池
+                        self._update_schema_from_entity(pool_schema, stock_pool)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} pool_id={stock_pool.pool_id}")
+                    else:
+                        # 如果不存在但 pool_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        pool_schema = self._entity_to_schema(stock_pool)
+                        session.add(pool_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} pool_id={stock_pool.pool_id}")
                 
                 return stock_pool
                 
@@ -59,12 +71,12 @@ class SqlUserStockPoolRepository(BaseRepository[UserStockPoolsSchema], UserStock
                 logger.db_error(f"Save failed table={self.table_name} pool_id={stock_pool.pool_id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, pool_id: str) -> Optional[UserStockPoolEntity]:
+    def find_by_id(self, pool_id: int) -> Optional[UserStockPoolEntity]:
         """
         根據 ID 查詢使用者股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             使用者股票池實體，如果不存在則返回 None
@@ -79,12 +91,12 @@ class SqlUserStockPoolRepository(BaseRepository[UserStockPoolsSchema], UserStock
                 logger.db_info(f"Fetch by pool_id={pool_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_user_id(self, user_id: str) -> List[UserStockPoolEntity]:
+    def find_by_user_id(self, user_id: int) -> List[UserStockPoolEntity]:
         """
         根據使用者 ID 查詢使用者股票池列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             使用者股票池實體列表
@@ -96,12 +108,12 @@ class SqlUserStockPoolRepository(BaseRepository[UserStockPoolsSchema], UserStock
             logger.db_info(f"Query by user_id={user_id} table={self.table_name} count={len(pools)}")
             return pools
     
-    def find_by_user_id_and_name(self, user_id: str, name: str) -> Optional[UserStockPoolEntity]:
+    def find_by_user_id_and_name(self, user_id: int, name: str) -> Optional[UserStockPoolEntity]:
         """
         根據使用者 ID 和名稱查詢使用者股票池
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             name: 股票池名稱
             
         Returns:
@@ -134,12 +146,12 @@ class SqlUserStockPoolRepository(BaseRepository[UserStockPoolsSchema], UserStock
             logger.db_info(f"Query all table={self.table_name} count={len(pools)}")
             return pools
     
-    def delete(self, pool_id: str) -> bool:
+    def delete(self, pool_id: int) -> bool:
         """
         刪除使用者股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             是否刪除成功

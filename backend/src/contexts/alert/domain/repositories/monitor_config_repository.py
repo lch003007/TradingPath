@@ -36,12 +36,12 @@ class MonitorConfigRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, monitor_config_id: str) -> Optional[MonitorConfig]:
+    def find_by_id(self, monitor_config_id: int) -> Optional[MonitorConfig]:
         """
         根據 ID 查詢監督設定
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             監督設定實體，如果不存在則返回 None
@@ -49,12 +49,12 @@ class MonitorConfigRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_user_id(self, user_id: str) -> List[MonitorConfig]:
+    def find_by_user_id(self, user_id: int) -> List[MonitorConfig]:
         """
         根據使用者 ID 查詢監督設定列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             監督設定實體列表
@@ -62,12 +62,12 @@ class MonitorConfigRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[MonitorConfig]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[MonitorConfig]:
         """
         根據策略 ID 查詢監督設定列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             監督設定實體列表
@@ -85,12 +85,12 @@ class MonitorConfigRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, monitor_config_id: str) -> bool:
+    def delete(self, monitor_config_id: int) -> bool:
         """
         刪除監督設定
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

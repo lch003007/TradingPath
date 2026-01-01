@@ -24,12 +24,12 @@ class StrategyPositionRepository(ABC):
     """
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[Dict]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[Dict]:
         """
         根據策略 ID 查詢持倉列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             持倉資訊字典列表
@@ -43,14 +43,14 @@ class StrategyPositionRepository(ABC):
     @abstractmethod
     def find_by_strategy_id_and_symbol(
         self,
-        strategy_id: str,
+        strategy_id: int,
         symbol: str
     ) -> Optional[Dict]:
         """
         根據策略 ID 和股票代碼查詢持倉
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             
         Returns:

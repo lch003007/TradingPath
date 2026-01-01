@@ -72,9 +72,7 @@ class GenerateEquityCurveUseCase:
         logger.info(f"GenerateEquityCurveUseCase.execute - 開始生成資金曲線 backtest_id={input_dto.backtest_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             # 讀取 BacktestTask 以取得 user_capital_pool_id
             # 注意：這裡需要 BacktestRepository，但為了簡化，假設可以從其他地方取得

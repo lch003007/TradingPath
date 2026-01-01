@@ -5,7 +5,7 @@ kline_repository.py - Kline Repository 介面
 
 from abc import ABC, abstractmethod
 from datetime import date
-from typing import Optional, List
+from typing import Optional, List, Dict
 from ..entities.kline_daily import KlineDaily
 
 
@@ -31,12 +31,13 @@ class KlineRepository(ABC):
         pass
     
     @abstractmethod
-    def save_batch(self, klines: List[KlineDaily]) -> List[KlineDaily]:
+    def save_batch(self, klines: List[KlineDaily], skip_existence_check: bool = False) -> List[KlineDaily]:
         """
         批次儲存 K 線資料
         
         Args:
             klines: 要儲存的 K 線實體列表
+            skip_existence_check: 是否跳過存在性檢查（用於 init 場景，已知資料不存在時可設為 True 以提升性能）
             
         Returns:
             儲存後的 K 線實體列表（包含生成的 ID）
@@ -165,6 +166,49 @@ class KlineRepository(ABC):
             
         Returns:
             刪除的筆數
+        """
+        pass
+    
+    @abstractmethod
+    def find_all_symbols_with_data(self) -> List[str]:
+        """
+        查詢所有已有 K 線資料的股票代碼列表
+        
+        Returns:
+            已有 K 線資料的股票代碼列表（大寫）
+        """
+        pass
+    
+    @abstractmethod
+    def find_latest_dates_by_symbols(self, symbols: List[str]) -> Dict[str, Optional[date]]:
+        """
+        批次查詢多個股票的最新日期
+        
+        Args:
+            symbols: 股票代碼列表
+        
+        Returns:
+            字典，key 為股票代碼（大寫），value 為最新日期（如果沒有資料則為 None）
+        """
+        pass
+    
+    @abstractmethod
+    def find_by_symbols(
+        self,
+        symbols: List[str],
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+    ) -> Dict[str, List[KlineDaily]]:
+        """
+        批次查詢多個股票的 K 線資料
+        
+        Args:
+            symbols: 股票代碼列表
+            start_date: 開始日期（包含）
+            end_date: 結束日期（包含）
+            
+        Returns:
+            字典，key 為股票代碼（大寫），value 為該股票的 K 線實體列表（按日期升序排列）
         """
         pass
 

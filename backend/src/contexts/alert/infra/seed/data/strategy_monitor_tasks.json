@@ -1,21 +1,19 @@
 {
   "data": [
     {
-      "task_id": "task-001",
-      "monitor_config_id": "monitor-config-001",
+      "task_id": null,
+      "monitor_config_id": 1,
       "last_executed_at": "2024-01-15T10:30:00"
     },
     {
-      "task_id": "task-002",
-      "monitor_config_id": "monitor-config-002",
+      "task_id": null,
+      "monitor_config_id": 2,
       "last_executed_at": "2024-01-16T14:20:00"
     },
     {
-      "task_id": "task-003",
-      "monitor_config_id": "monitor-config-003",
+      "task_id": null,
+      "monitor_config_id": 3,
       "last_executed_at": null
     }
   ]
 }
-
-

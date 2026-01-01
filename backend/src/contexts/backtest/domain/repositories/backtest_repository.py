@@ -36,12 +36,12 @@ class BacktestRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, backtest_id: str) -> Optional[BacktestTask]:
+    def find_by_id(self, backtest_id: int) -> Optional[BacktestTask]:
         """
         根據 ID 查詢回測任務
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             回測任務實體，如果不存在則返回 None
@@ -49,12 +49,12 @@ class BacktestRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[BacktestTask]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[BacktestTask]:
         """
         根據策略 ID 查詢回測任務列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             回測任務實體列表
@@ -72,12 +72,12 @@ class BacktestRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, backtest_id: str) -> bool:
+    def delete(self, backtest_id: int) -> bool:
         """
         刪除回測任務
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

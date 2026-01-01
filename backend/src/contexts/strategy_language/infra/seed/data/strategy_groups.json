@@ -1,24 +1,19 @@
 {
   "data": [
     {
-      "id": "group-001",
+      "id": null,
       "name": "技術指標策略",
       "description": "基於技術指標的交易策略"
     },
     {
-      "id": "group-002",
+      "id": null,
       "name": "趨勢追蹤策略",
       "description": "追蹤市場趨勢的交易策略"
     },
     {
-      "id": "group-003",
+      "id": null,
       "name": "均值回歸策略",
       "description": "基於均值回歸理論的交易策略"
     }
   ]
 }
-
-
-
-
-

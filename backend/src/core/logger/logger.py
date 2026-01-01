@@ -20,7 +20,7 @@ class Logger:
     - CRITICAL: 系統無法運行，需立即介入處理。
     """
     
-    def __init__(self, name: str = "BaseProject", level: str = "INFO"):
+    def __init__(self, name: str = "TradingPath", level: str = "INFO"):
         """
         初始化 Logger
         
@@ -168,7 +168,7 @@ class Logger:
         """
         DB 層 INFO 日誌
         
-        範例：INFO [DB] Connection established host=localhost db=base_project
+        範例：INFO [DB] Connection established host=localhost db=trading_path
         """
         self.info(message, context="DB", **kwargs)
     

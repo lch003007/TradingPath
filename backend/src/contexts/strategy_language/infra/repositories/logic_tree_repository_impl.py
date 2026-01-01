@@ -30,40 +30,64 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
         """
         儲存邏輯樹節點
         
+        注意：LogicTreeNode 是 frozen dataclass（不可變），所以這裡需要創建新的實體
+        
         Args:
             node: 要儲存的邏輯樹節點實體
             
         Returns:
-            儲存後的邏輯樹節點實體
+            儲存後的邏輯樹節點實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                node_schema = session.query(LogicTreeNodesSchema).filter_by(id=node.id).first()
+                # LogicTreeNode 是 frozen dataclass，需要通過查找或創建來處理
+                # 由於是 frozen，我們需要檢查 id 是否為 0 來決定是插入還是更新
+                existing_schema = None
+                if node.id != 0 and node.id is not None:
+                    existing_schema = session.query(LogicTreeNodesSchema).filter_by(id=node.id).first()
                 
-                if node_schema:
-                    # 更新現有節點
-                    self._update_schema_from_entity(node_schema, node)
+                if existing_schema:
+                    # 更新現有節點（由於 frozen，實際上需要創建新實體）
+                    self._update_schema_from_entity(existing_schema, node)
                     session.flush()
-                    logger.db_info(f"Update success table={self.table_name} id={node.id}")
+                    # 由於 frozen dataclass，返回時需要創建新的實體
+                    updated_node = LogicTreeNodeEntity(
+                        id=existing_schema.id,
+                        parent_id=existing_schema.parent_id,
+                        children_ids=existing_schema.children_ids or [],
+                        condition_id=existing_schema.condition_id,
+                        aggregation=existing_schema.aggregation or "AND",
+                    )
+                    logger.db_info(f"Update success table={self.table_name} id={updated_node.id}")
+                    return updated_node
                 else:
                     # 新增節點
                     node_schema = self._entity_to_schema(node)
+                    # 設置 id 為 None，讓資料庫自動生成
+                    node_schema.id = None
                     session.add(node_schema)
                     session.flush()
-                    logger.db_info(f"Insert success table={self.table_name} id={node.id}")
-                
-                return node
+                    # 創建新的實體（frozen dataclass）
+                    new_node = LogicTreeNodeEntity(
+                        id=node_schema.id,
+                        parent_id=node_schema.parent_id,
+                        children_ids=node_schema.children_ids or [],
+                        condition_id=node_schema.condition_id,
+                        aggregation=node_schema.aggregation or "AND",
+                    )
+                    logger.db_info(f"Insert success table={self.table_name} id={new_node.id}")
+                    return new_node
                 
             except IntegrityError as e:
                 logger.db_error(f"Save failed table={self.table_name} id={node.id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, node_id: str) -> Optional[LogicTreeNodeEntity]:
+    def find_by_id(self, node_id: int) -> Optional[LogicTreeNodeEntity]:
         """
         根據 ID 查詢邏輯樹節點
         
         Args:
-            node_id: 節點 ID
+            node_id: 節點 ID（整數）
             
         Returns:
             邏輯樹節點實體，如果不存在則返回 None
@@ -78,12 +102,12 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
                 logger.db_info(f"Fetch by id={node_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_parent_id(self, parent_id: str) -> List[LogicTreeNodeEntity]:
+    def find_by_parent_id(self, parent_id: int) -> List[LogicTreeNodeEntity]:
         """
         根據父節點 ID 查詢子節點列表
         
         Args:
-            parent_id: 父節點 ID
+            parent_id: 父節點 ID（整數）
             
         Returns:
             子節點實體列表
@@ -95,12 +119,12 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
             logger.db_info(f"Query by parent_id={parent_id} table={self.table_name} count={len(nodes)}")
             return nodes
     
-    def find_children(self, node_id: str) -> List[LogicTreeNodeEntity]:
+    def find_children(self, node_id: int) -> List[LogicTreeNodeEntity]:
         """
         查詢指定節點的所有直接子節點
         
         Args:
-            node_id: 父節點 ID
+            node_id: 父節點 ID（整數）
             
         Returns:
             直接子節點實體列表
@@ -120,7 +144,7 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
         logger.db_info(f"Query children of node_id={node_id} table={self.table_name} count={len(children)}")
         return children
     
-    def find_root_nodes(self, strategy_id: str) -> List[LogicTreeNodeEntity]:
+    def find_root_nodes(self, strategy_id: int) -> List[LogicTreeNodeEntity]:
         """
         查詢策略的所有根節點
         
@@ -128,7 +152,7 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
         此方法通過查詢 Strategy 表來找到根節點
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             根節點實體列表（通常只有一個）
@@ -153,12 +177,12 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
                 logger.db_info(f"Query root nodes for strategy_id={strategy_id} table={self.table_name} result=not_found")
                 return []
     
-    def delete(self, node_id: str) -> bool:
+    def delete(self, node_id: int) -> bool:
         """
         刪除邏輯樹節點
         
         Args:
-            node_id: 節點 ID
+            node_id: 節點 ID（整數）
             
         Returns:
             是否刪除成功
@@ -211,7 +235,8 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
             id=node_schema.id,
             parent_id=node_schema.parent_id,
             children_ids=node_schema.children_ids or [],  # 確保是列表
-            condition_id=node_schema.condition_id
+            condition_id=node_schema.condition_id,
+            aggregation=node_schema.aggregation or "AND",
         )
     
     def _update_schema_from_entity(self, node_schema: LogicTreeNodesSchema, node: LogicTreeNodeEntity) -> None:
@@ -225,6 +250,7 @@ class SqlLogicTreeRepository(BaseRepository[LogicTreeNodesSchema], LogicTreeRepo
         node_schema.parent_id = node.parent_id
         node_schema.children_ids = node.children_ids
         node_schema.condition_id = node.condition_id
+        node_schema.aggregation = node.aggregation
 
 
 

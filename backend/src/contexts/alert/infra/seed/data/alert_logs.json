@@ -1,36 +1,36 @@
 {
   "data": [
     {
-      "alert_id": "alert-001",
-      "monitor_config_id": "monitor-config-001",
-      "strategy_id": "strategy-001",
+      "alert_id": null,
+      "monitor_config_id": 1,
+      "strategy_id": 1,
       "symbol": "AAPL",
       "signal_type": "BUY",
       "timestamp": "2024-01-15T10:30:00",
       "price": 150.50
     },
     {
-      "alert_id": "alert-002",
-      "monitor_config_id": "monitor-config-001",
-      "strategy_id": "strategy-001",
+      "alert_id": null,
+      "monitor_config_id": 1,
+      "strategy_id": 1,
       "symbol": "MSFT",
       "signal_type": "SELL",
       "timestamp": "2024-01-15T11:15:00",
       "price": 350.25
     },
     {
-      "alert_id": "alert-003",
-      "monitor_config_id": "monitor-config-002",
-      "strategy_id": "strategy-002",
+      "alert_id": null,
+      "monitor_config_id": 2,
+      "strategy_id": 2,
       "symbol": "TSLA",
       "signal_type": "BUY",
       "timestamp": "2024-01-16T14:20:00",
       "price": 250.75
     },
     {
-      "alert_id": "alert-004",
-      "monitor_config_id": "monitor-config-003",
-      "strategy_id": "strategy-001",
+      "alert_id": null,
+      "monitor_config_id": 3,
+      "strategy_id": 1,
       "symbol": "META",
       "signal_type": "BUY",
       "timestamp": "2024-01-17T09:15:00",
@@ -38,5 +38,3 @@
     }
   ]
 }
-
-

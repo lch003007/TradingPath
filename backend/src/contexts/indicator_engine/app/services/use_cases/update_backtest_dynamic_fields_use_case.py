@@ -44,7 +44,7 @@ class UpdateBacktestDynamicFieldsUseCase:
     
     def _calculate_dynamic_fields(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str,
         date
     ) -> List[DynamicField]:

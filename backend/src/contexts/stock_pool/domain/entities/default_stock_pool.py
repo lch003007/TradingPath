@@ -20,7 +20,7 @@ class DefaultStockPool:
     - 驗證股票池資料的合法性
     - 提供股票池的操作方法（新增、移除股票等）
     """
-    pool_id: str
+    pool_id: int
     name: str
     symbols: List[str]
     
@@ -28,7 +28,7 @@ class DefaultStockPool:
     def create(
         name: str,
         symbols: List[str],
-        pool_id: Optional[str] = None
+        pool_id: Optional[int] = None
     ) -> "DefaultStockPool":
         """
         建立新的預設股票池實體
@@ -36,7 +36,7 @@ class DefaultStockPool:
         Args:
             name: 股票池名稱
             symbols: 股票代碼列表
-            pool_id: 股票池 ID（可選，如果不提供則由系統生成）
+            pool_id: 股票池 ID（可選，如果不提供則由資料庫自動生成，設為0）
             
         Returns:
             新的 DefaultStockPool 實體
@@ -56,13 +56,14 @@ class DefaultStockPool:
         symbols = [s.strip().upper() for s in symbols if s and s.strip()]
         symbols = list(dict.fromkeys(symbols))  # 移除重複，保持順序
         
-        # 生成股票池 ID（如果未提供）
+        # 如果未提供 pool_id，設為 0（讓資料庫自動生成）
         if pool_id is None:
-            import uuid
-            pool_id = str(uuid.uuid4())
+            pool_id = 0
+        elif pool_id < 0:
+            raise ValueError("Pool ID must be a non-negative integer")
         
         return DefaultStockPool(
-            pool_id=pool_id.strip(),
+            pool_id=pool_id,
             name=name.strip(),
             symbols=symbols
         )

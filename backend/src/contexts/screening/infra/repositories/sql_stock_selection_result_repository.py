@@ -30,12 +30,12 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
         """初始化 StockSelectionResult Repository"""
         super().__init__(StockSelectionResultsSchema)
     
-    def find_by_id(self, selection_id: str) -> Optional[StockSelectionResultEntity]:
+    def find_by_id(self, selection_id: int) -> Optional[StockSelectionResultEntity]:
         """
         根據選股結果 ID 查詢選股結果
         
         Args:
-            selection_id: 選股結果 ID
+            selection_id: 選股結果 ID（整數）
             
         Returns:
             選股結果實體，如果不存在則返回 None
@@ -52,14 +52,14 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
     
     def find_by_user_id(
         self,
-        user_id: str,
+        user_id: int,
         limit: Optional[int] = None
     ) -> List[StockSelectionResultEntity]:
         """
         根據使用者 ID 查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             limit: 查詢數量限制（可選）
             
         Returns:
@@ -79,7 +79,7 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
     
     def find_by_user_id_and_type(
         self,
-        user_id: str,
+        user_id: int,
         selection_type: SelectionType,
         limit: Optional[int] = None
     ) -> List[StockSelectionResultEntity]:
@@ -87,7 +87,7 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
         根據使用者 ID 和選股類型查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             selection_type: 選股結果類型
             limit: 查詢數量限制（可選）
             
@@ -111,7 +111,7 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
     
     def find_by_user_id_and_date_range(
         self,
-        user_id: str,
+        user_id: int,
         start_date: datetime,
         end_date: datetime,
         limit: Optional[int] = None
@@ -120,7 +120,7 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
         根據使用者 ID 和日期範圍查詢選股結果列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             start_date: 開始日期
             end_date: 結束日期
             limit: 查詢數量限制（可選）
@@ -152,23 +152,35 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
             selection_result: 要儲存的選股結果實體
             
         Returns:
-            儲存後的選股結果實體
+            儲存後的選股結果實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                result_schema = session.query(StockSelectionResultsSchema).filter_by(selection_id=selection_result.selection_id).first()
-                
-                if result_schema:
-                    # 更新現有選股結果
-                    self._update_schema_from_entity(result_schema, selection_result)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} selection_id={selection_result.selection_id}")
-                else:
-                    # 新增選股結果
+                # 如果 selection_id 為 0 或 None，表示新實體，需要插入
+                if selection_result.selection_id == 0 or selection_result.selection_id is None:
                     result_schema = self._entity_to_schema(selection_result)
+                    # 設置 selection_id 為 None，讓資料庫自動生成
+                    result_schema.selection_id = None
                     session.add(result_schema)
                     session.flush()
+                    # 更新實體的 selection_id 為資料庫生成的值
+                    selection_result.selection_id = result_schema.selection_id
                     logger.db_info(f"Insert success table={self.table_name} selection_id={selection_result.selection_id}")
+                else:
+                    # 嘗試查詢現有選股結果
+                    result_schema = session.query(StockSelectionResultsSchema).filter_by(selection_id=selection_result.selection_id).first()
+                    
+                    if result_schema:
+                        # 更新現有選股結果
+                        self._update_schema_from_entity(result_schema, selection_result)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} selection_id={selection_result.selection_id}")
+                    else:
+                        # 如果不存在但 selection_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        result_schema = self._entity_to_schema(selection_result)
+                        session.add(result_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} selection_id={selection_result.selection_id}")
                 
                 return selection_result
                 
@@ -176,12 +188,12 @@ class SqlStockSelectionResultRepository(BaseRepository[StockSelectionResultsSche
                 logger.db_error(f"Save failed table={self.table_name} selection_id={selection_result.selection_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, selection_id: str) -> bool:
+    def delete(self, selection_id: int) -> bool:
         """
         刪除選股結果
         
         Args:
-            selection_id: 選股結果 ID
+            selection_id: 選股結果 ID（整數）
             
         Returns:
             是否成功刪除

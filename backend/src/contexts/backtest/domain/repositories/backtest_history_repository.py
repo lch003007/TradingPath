@@ -36,12 +36,12 @@ class BacktestHistoryRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, backtest_record_id: str) -> Optional[BacktestHistory]:
+    def find_by_id(self, backtest_record_id: int) -> Optional[BacktestHistory]:
         """
         根據 ID 查詢回測歷史紀錄
         
         Args:
-            backtest_record_id: 回測紀錄 ID
+            backtest_record_id: 回測紀錄 ID（整數）
             
         Returns:
             回測歷史紀錄實體，如果不存在則返回 None
@@ -49,12 +49,12 @@ class BacktestHistoryRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_user_id(self, user_id: str) -> List[BacktestHistory]:
+    def find_by_user_id(self, user_id: int) -> List[BacktestHistory]:
         """
         根據使用者 ID 查詢回測歷史紀錄列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             回測歷史紀錄實體列表（按執行時間倒序）
@@ -62,12 +62,12 @@ class BacktestHistoryRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[BacktestHistory]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[BacktestHistory]:
         """
         根據策略 ID 查詢回測歷史紀錄列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             回測歷史紀錄實體列表（按執行時間倒序）
@@ -75,12 +75,12 @@ class BacktestHistoryRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_backtest_id(self, backtest_id: str) -> Optional[BacktestHistory]:
+    def find_by_backtest_id(self, backtest_id: int) -> Optional[BacktestHistory]:
         """
         根據回測任務 ID 查詢回測歷史紀錄
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             回測歷史紀錄實體，如果不存在則返回 None
@@ -88,12 +88,12 @@ class BacktestHistoryRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, backtest_record_id: str) -> bool:
+    def delete(self, backtest_record_id: int) -> bool:
         """
         刪除回測歷史紀錄
         
         Args:
-            backtest_record_id: 回測紀錄 ID
+            backtest_record_id: 回測紀錄 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

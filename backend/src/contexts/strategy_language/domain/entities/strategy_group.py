@@ -15,7 +15,7 @@ class StrategyGroup:
     策略分組，用於管理策略分類與條件集合
     封裝策略群組的業務邏輯和狀態變更
     """
-    id: str
+    id: int
     name: str
     description: Optional[str] = None
     
@@ -23,7 +23,7 @@ class StrategyGroup:
     def create(
         name: str,
         description: Optional[str] = None,
-        group_id: Optional[str] = None
+        group_id: Optional[int] = None
     ) -> "StrategyGroup":
         """
         建立新的策略群組實體
@@ -31,7 +31,7 @@ class StrategyGroup:
         Args:
             name: 群組名稱
             description: 群組描述（可選）
-            group_id: 群組 ID（可選，如果不提供則由系統生成）
+            group_id: 群組 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 StrategyGroup 實體
@@ -43,13 +43,16 @@ class StrategyGroup:
         if not name or not name.strip():
             raise ValueError("Strategy group name cannot be empty")
         
-        # 生成群組 ID（如果未提供）
+        # 驗證 group_id（如果提供）
+        if group_id is not None and group_id <= 0:
+            raise ValueError("Group id must be a positive integer if provided")
+        
+        # 如果未提供 group_id，則設為 0（讓資料庫自動生成）
         if group_id is None:
-            import uuid
-            group_id = str(uuid.uuid4())
+            group_id = 0
         
         return StrategyGroup(
-            id=group_id.strip(),
+            id=group_id,
             name=name.strip(),
             description=description.strip() if description else None
         )
@@ -85,16 +88,16 @@ class StrategyGroup:
         Returns:
             群組是否完整有效
         """
-        return bool(self.id) and bool(self.name)
+        return self.id is not None and self.id > 0 and bool(self.name)
     
     def __str__(self) -> str:
         """字串表示"""
-        return f"StrategyGroup(id='{self.id}', name='{self.name}')"
+        return f"StrategyGroup(id={self.id}, name='{self.name}')"
     
     def __repr__(self) -> str:
         """詳細字串表示"""
         return (
-            f"StrategyGroup(id='{self.id}', name='{self.name}', "
+            f"StrategyGroup(id={self.id}, name='{self.name}', "
             f"description='{self.description}')"
         )
 

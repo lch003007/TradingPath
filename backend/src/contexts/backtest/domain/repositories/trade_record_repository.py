@@ -36,12 +36,12 @@ class TradeRecordRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_backtest_id(self, backtest_id: str) -> List[TradeRecord]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[TradeRecord]:
         """
         根據回測任務 ID 查詢交易紀錄列表
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             交易紀錄實體列表
@@ -51,14 +51,14 @@ class TradeRecordRepository(ABC):
     @abstractmethod
     def find_by_backtest_id_and_symbol(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str
     ) -> List[TradeRecord]:
         """
         根據回測任務 ID 和股票代碼查詢交易紀錄列表
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -67,12 +67,12 @@ class TradeRecordRepository(ABC):
         pass
     
     @abstractmethod
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有交易紀錄
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

@@ -14,12 +14,12 @@ class GetDefaultStockPoolInputDTO(BaseModel):
     包含：
     - pool_id: 股票池 ID
     """
-    pool_id: str = Field(..., description="股票池 ID")
+    pool_id: int = Field(..., description="股票池 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "pool_id": "default-pool-001"
+                "pool_id": 1
             }
         }
 
@@ -30,7 +30,7 @@ class DefaultStockPoolDTO(BaseModel):
     
     用於輸出 DTO 中表示預設股票池
     """
-    pool_id: str = Field(..., description="股票池 ID")
+    pool_id: int = Field(..., description="股票池 ID")
     name: str = Field(..., description="股票池名稱")
     symbols: List[str] = Field(..., description="股票代碼列表")
 
@@ -48,7 +48,7 @@ class GetDefaultStockPoolOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "pool": {
-                    "pool_id": "default-pool-001",
+                    "pool_id": 1,
                     "name": "上市股票池",
                     "symbols": ["AAPL", "MSFT", "GOOGL"]
                 }

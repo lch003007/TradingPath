@@ -3,6 +3,7 @@ routes.py - Screening API Routes
 提供 Screening Context 的 API 端點
 """
 
+import asyncio
 from fastapi import APIRouter, Request, Depends, Query
 from typing import Optional
 
@@ -29,7 +30,6 @@ from src.contexts.screening.app import (
     GetUserSelectionHistoryInputDTO,
     GetUserSelectionHistoryOutputDTO,
 )
-from src.contexts.screening.infra.repositories.sql_user_stock_pool_repository import SqlUserStockPoolRepository
 from src.contexts.screening.infra.repositories.sql_stock_selection_result_repository import SqlStockSelectionResultRepository
 from src.contexts.screening.infra.adapters.market_data_adapter import MarketDataAdapter
 from src.contexts.screening.infra.adapters.strategy_language_adapter import StrategyLanguageAdapter
@@ -52,11 +52,6 @@ router = APIRouter(
 
 
 # 依賴注入函數
-def get_user_stock_pool_repository() -> SqlUserStockPoolRepository:
-    """取得 UserStockPool Repository 依賴"""
-    return SqlUserStockPoolRepository()
-
-
 def get_stock_selection_result_repository() -> SqlStockSelectionResultRepository:
     """取得 StockSelectionResult Repository 依賴"""
     return SqlStockSelectionResultRepository()
@@ -241,8 +236,9 @@ async def execute_strategy_stock_selection(
     try:
         logger.api_info("POST", "/stock-selections/strategy-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環（策略選股需要遍歷所有股票，可能耗時）
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)

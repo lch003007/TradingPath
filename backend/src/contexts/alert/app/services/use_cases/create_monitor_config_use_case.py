@@ -102,21 +102,15 @@ class CreateMonitorConfigUseCase:
         logger.info(f"CreateMonitorConfigUseCase.execute - 開始建立監督設定 user_id={input_dto.user_id} strategy_id={input_dto.strategy_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.user_id or not input_dto.user_id.strip():
-                raise AlertValidationError("使用者 ID 不可為空")
-            
-            if not input_dto.strategy_id or not input_dto.strategy_id.strip():
-                raise AlertValidationError("策略 ID 不可為空")
-            
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數，這裡只驗證execution_frequency和symbols/stock_pool_id）
             if not input_dto.execution_frequency or not input_dto.execution_frequency.strip():
                 raise AlertValidationError("執行頻率不可為空")
             
             # 驗證 symbols 與 stock_pool_id 至少其一存在
             symbols_list = input_dto.symbols or []
-            stock_pool_id_str = input_dto.stock_pool_id.strip() if input_dto.stock_pool_id and input_dto.stock_pool_id.strip() else None
+            stock_pool_id = input_dto.stock_pool_id if input_dto.stock_pool_id is not None and input_dto.stock_pool_id > 0 else None
             
-            if not symbols_list and not stock_pool_id_str:
+            if not symbols_list and not stock_pool_id:
                 raise AlertValidationError("symbols 與 stock_pool_id 至少其一必須提供")
             
             # 建立 ExecutionFrequency 值物件
@@ -127,17 +121,17 @@ class CreateMonitorConfigUseCase:
             
             # 若提供 stock_pool_id → 讀取股票池並 snapshot 其 symbols
             snapshot_symbols = []
-            if stock_pool_id_str:
+            if stock_pool_id:
                 if self.stock_pool_service is None:
                     logger.warn("CreateMonitorConfigUseCase.execute - stock_pool_service 未提供，無法取得股票池 symbols")
                     raise AlertOperationError("股票池服務未配置，無法取得股票池 symbols")
                 
                 try:
                     snapshot_symbols = self.stock_pool_service.get_stock_pool_symbols(
-                        pool_id=stock_pool_id_str,
+                        pool_id=stock_pool_id,
                         user_id=input_dto.user_id
                     )
-                    logger.info(f"CreateMonitorConfigUseCase.execute - 成功取得股票池 symbols pool_id={stock_pool_id_str} symbol_count={len(snapshot_symbols)}")
+                    logger.info(f"CreateMonitorConfigUseCase.execute - 成功取得股票池 symbols pool_id={stock_pool_id} symbol_count={len(snapshot_symbols)}")
                 except Exception as e:
                     logger.error(f"CreateMonitorConfigUseCase.execute - 取得股票池 symbols 失敗: {str(e)}")
                     raise AlertOperationError(f"取得股票池 symbols 失敗: {str(e)}")
@@ -149,11 +143,11 @@ class CreateMonitorConfigUseCase:
                     strategy_id=input_dto.strategy_id,
                     execution_frequency=execution_frequency,
                     symbols=symbols_list if symbols_list else None,
-                    stock_pool_id=stock_pool_id_str
+                    stock_pool_id=stock_pool_id
                 )
                 
                 # 如果使用股票池，設定 snapshot
-                if stock_pool_id_str and snapshot_symbols:
+                if stock_pool_id and snapshot_symbols:
                     monitor_config.set_snapshot_stock_pool_symbols(snapshot_symbols)
                 
                 logger.info(f"CreateMonitorConfigUseCase.execute - 已建立 MonitorConfig entity monitor_config_id={monitor_config.monitor_config_id}")

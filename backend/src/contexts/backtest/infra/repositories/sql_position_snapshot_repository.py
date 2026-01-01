@@ -66,7 +66,7 @@ class SqlPositionSnapshotRepository(BaseRepository[PositionSnapshotsSchema], Pos
     
     def find_by_backtest_id_and_date(
         self,
-        backtest_id: str,
+        backtest_id: int,
         date: date
     ) -> List[PositionSnapshotEntity]:
         """
@@ -91,7 +91,7 @@ class SqlPositionSnapshotRepository(BaseRepository[PositionSnapshotsSchema], Pos
     
     def find_by_backtest_id_and_symbol(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str
     ) -> List[PositionSnapshotEntity]:
         """
@@ -114,7 +114,7 @@ class SqlPositionSnapshotRepository(BaseRepository[PositionSnapshotsSchema], Pos
             logger.db_info(f"Query by backtest_id={backtest_id} symbol={symbol} table={self.table_name} count={len(snapshots)}")
             return snapshots
     
-    def find_by_backtest_id(self, backtest_id: str) -> List[PositionSnapshotEntity]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[PositionSnapshotEntity]:
         """
         根據回測任務 ID 查詢所有持倉快照
         
@@ -133,7 +133,7 @@ class SqlPositionSnapshotRepository(BaseRepository[PositionSnapshotsSchema], Pos
             logger.db_info(f"Query by backtest_id={backtest_id} table={self.table_name} count={len(snapshots)}")
             return snapshots
     
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有持倉快照
         

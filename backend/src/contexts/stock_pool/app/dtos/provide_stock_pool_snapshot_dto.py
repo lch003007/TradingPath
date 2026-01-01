@@ -17,14 +17,14 @@ class ProvideStockPoolSnapshotInputDTO(BaseModel):
     - type: 股票池類型（"default" 或 "user"）
     - user_id: 使用者 ID（當 type 為 "user" 時需要）
     """
-    pool_id: str = Field(..., description="股票池 ID")
+    pool_id: int = Field(..., description="股票池 ID")
     type: str = Field(..., description="股票池類型（'default' 或 'user'）")
-    user_id: Optional[str] = Field(None, description="使用者 ID（當 type 為 'user' 時需要）")
+    user_id: Optional[int] = Field(None, description="使用者 ID（當 type 為 'user' 時需要）")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "pool_id": "default-pool-001",
+                "pool_id": 1,
                 "type": "default",
                 "user_id": None
             }
@@ -37,7 +37,7 @@ class StockPoolSnapshotDTO(BaseModel):
     
     用於輸出 DTO 中表示股票池快照
     """
-    pool_id: str = Field(..., description="股票池 ID")
+    pool_id: int = Field(..., description="股票池 ID")
     name: str = Field(..., description="股票池名稱")
     symbols: List[str] = Field(..., description="股票代碼列表")
     fetched_at: datetime = Field(..., description="快照建立時間")
@@ -56,7 +56,7 @@ class ProvideStockPoolSnapshotOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "snapshot": {
-                    "pool_id": "default-pool-001",
+                    "pool_id": 1,
                     "name": "上市股票池",
                     "symbols": ["AAPL", "MSFT", "GOOGL"],
                     "fetched_at": "2024-01-15T10:30:00"

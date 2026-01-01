@@ -14,12 +14,12 @@ class GetBacktestHistoryRecordInputDTO(BaseModel):
     包含：
     - backtest_record_id: 回測紀錄 ID
     """
-    backtest_record_id: str = Field(..., description="回測紀錄 ID")
+    backtest_record_id: int = Field(..., gt=0, description="回測紀錄 ID（整數）")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "backtest_record_id": "backtest-record-001"
+                "backtest_record_id": 1
             }
         }
 
@@ -37,10 +37,10 @@ class GetBacktestHistoryRecordOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "history": {
-                    "backtest_record_id": "backtest-record-001",
-                    "user_id": "user-001",
-                    "strategy_id": "strategy-001",
-                    "backtest_id": "backtest-001",
+                    "backtest_record_id": 1,
+                    "user_id": 1,
+                    "strategy_id": 1,
+                    "backtest_id": 1,
                     "summary": {
                         "win_rate": 0.6,
                         "max_drawdown": 0.1,

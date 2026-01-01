@@ -46,29 +46,29 @@ class BacktestTask:
     - 回測引擎讀取回測任務設定時
     - 回測服務根據任務執行回測時
     """
-    backtest_id: str
-    strategy_id: str
-    user_capital_pool_id: str
+    backtest_id: int
+    strategy_id: int
+    user_capital_pool_id: int
     start_date: date
     end_date: date
     
     @staticmethod
     def create(
-        strategy_id: str,
-        user_capital_pool_id: str,
+        strategy_id: int,
+        user_capital_pool_id: int,
         start_date: date,
         end_date: date,
-        backtest_id: Optional[str] = None
+        backtest_id: Optional[int] = None
     ) -> "BacktestTask":
         """
         建立新的回測任務實體
         
         Args:
-            strategy_id: 策略 ID（必填）
-            user_capital_pool_id: 使用者資金池 ID（必填）
+            strategy_id: 策略 ID（必填，整數）
+            user_capital_pool_id: 使用者資金池 ID（必填，整數）
             start_date: 回測開始日期
             end_date: 回測結束日期
-            backtest_id: 回測任務 ID（可選，如果不提供則由系統生成）
+            backtest_id: 回測任務 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 BacktestTask 實體
@@ -77,12 +77,12 @@ class BacktestTask:
             BacktestTaskError: 回測任務資料不合法
         """
         # 驗證策略 ID（不變條件：strategyId 不可為空）
-        if not strategy_id or not strategy_id.strip():
-            raise BacktestTaskError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise BacktestTaskError("Strategy ID must be a positive integer")
         
         # 驗證使用者資金池 ID
-        if not user_capital_pool_id or not user_capital_pool_id.strip():
-            raise BacktestTaskError("User capital pool ID cannot be empty")
+        if user_capital_pool_id is None or user_capital_pool_id <= 0:
+            raise BacktestTaskError("User capital pool ID must be a positive integer")
         
         # 驗證日期範圍（不變條件：startDate <= endDate）
         if start_date > end_date:
@@ -90,15 +90,18 @@ class BacktestTask:
                 f"Start date ({start_date}) must be less than or equal to end date ({end_date})"
             )
         
-        # 生成 ID（如果未提供）
+        # 驗證 backtest_id（如果提供）
+        if backtest_id is not None and backtest_id <= 0:
+            raise BacktestTaskError("Backtest ID must be a positive integer if provided")
+        
+        # 如果未提供 backtest_id，則設為 0（讓資料庫自動生成）
         if backtest_id is None:
-            import uuid
-            backtest_id = f"backtest-{uuid.uuid4().hex[:8]}"
+            backtest_id = 0
         
         return BacktestTask(
             backtest_id=backtest_id,
-            strategy_id=strategy_id.strip(),
-            user_capital_pool_id=user_capital_pool_id.strip(),
+            strategy_id=strategy_id,
+            user_capital_pool_id=user_capital_pool_id,
             start_date=start_date,
             end_date=end_date
         )
@@ -140,8 +143,8 @@ class BacktestTask:
             BacktestTaskError: 如果違反不變條件
         """
         # 驗證策略 ID 不可為空
-        if not self.strategy_id or not self.strategy_id.strip():
-            raise BacktestTaskError("Strategy ID cannot be empty")
+        if self.strategy_id is None or self.strategy_id <= 0:
+            raise BacktestTaskError("Strategy ID must be a positive integer")
         
         # 驗證日期範圍
         if self.start_date > self.end_date:

@@ -12,10 +12,10 @@ class LogicTreeNodeDTO(BaseModel):
     邏輯樹節點 DTO
     用於 DTO 傳輸的邏輯樹節點結構
     """
-    id: str = Field(..., description="節點 ID")
-    parent_id: Optional[str] = Field(None, description="父節點 ID")
-    children_ids: List[str] = Field(default_factory=list, description="子節點 ID 列表")
-    condition_id: Optional[str] = Field(None, description="條件 ID")
+    id: Optional[int] = Field(default=0, description="節點 ID（可選，如果不提供則由資料庫自動生成）")
+    parent_id: Optional[int] = Field(None, description="父節點 ID")
+    children_ids: List[int] = Field(default_factory=list, description="子節點 ID 列表")
+    condition_id: Optional[int] = Field(None, description="條件 ID")
 
 
 class CreateStrategyLogicTreeInputDTO(BaseModel):
@@ -26,18 +26,18 @@ class CreateStrategyLogicTreeInputDTO(BaseModel):
     - strategy_id: 策略 ID
     - logic_tree: 邏輯樹節點列表
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     logic_tree: List[LogicTreeNodeDTO] = Field(..., description="邏輯樹節點列表")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001",
+                "strategy_id": 1,
                 "logic_tree": [
                     {
-                        "id": "node-001",
+                        "id": 0,
                         "parent_id": None,
-                        "children_ids": ["node-002", "node-003"],
+                        "children_ids": [2, 3],
                         "condition_id": None
                     }
                 ]
@@ -54,13 +54,13 @@ class CreateStrategyLogicTreeOutputDTO(BaseModel):
     - root_logic_node_id: 根節點 ID
     """
     success: bool = Field(..., description="是否成功")
-    root_logic_node_id: str = Field(..., description="根節點 ID")
+    root_logic_node_id: int = Field(..., description="根節點 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
                 "success": True,
-                "root_logic_node_id": "node-001"
+                "root_logic_node_id": 1
             }
         }
 

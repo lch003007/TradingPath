@@ -29,7 +29,7 @@ class TradeRecord:
     - 查詢交易歷史時
     - 計算交易統計時
     """
-    backtest_id: str
+    backtest_id: int
     symbol: str
     date: date
     action: TradeAction
@@ -39,7 +39,7 @@ class TradeRecord:
     
     @staticmethod
     def create(
-        backtest_id: str,
+        backtest_id: int,
         symbol: str,
         date: date,
         action: TradeAction,
@@ -51,7 +51,7 @@ class TradeRecord:
         建立新的交易紀錄實體
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             symbol: 股票代碼
             date: 交易日期
             action: 交易動作（TradeAction 值物件）
@@ -66,8 +66,8 @@ class TradeRecord:
             TradeRecordError: 交易紀錄資料不合法
         """
         # 驗證回測任務 ID
-        if not backtest_id or not backtest_id.strip():
-            raise TradeRecordError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise TradeRecordError("Backtest ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -86,7 +86,7 @@ class TradeRecord:
             raise TradeRecordError(f"Fee must be greater than or equal to 0, got {fee}")
         
         return TradeRecord(
-            backtest_id=backtest_id.strip(),
+            backtest_id=backtest_id,
             symbol=symbol.strip().upper(),
             date=date,
             action=action,

@@ -14,6 +14,14 @@ from .use_cases import (
     SaveBacktestResultUseCase,
     SaveBacktestHistoryRecordUseCase,
     GetBacktestHistoryRecordUseCase,
+    QueryBacktestResultsUseCase,
+    GetBacktestCapitalConfigsUseCase,
+    GetBacktestCapitalConfigUseCase,
+    CreateBacktestCapitalConfigUseCase,
+    UpdateBacktestCapitalConfigUseCase,
+    DeleteBacktestCapitalConfigUseCase,
+    ExecuteStockPoolBacktestUseCase,
+    FilterStocksByBacktestUseCase,
 )
 
 __all__ = [
@@ -27,4 +35,12 @@ __all__ = [
     "SaveBacktestResultUseCase",
     "SaveBacktestHistoryRecordUseCase",
     "GetBacktestHistoryRecordUseCase",
+    "QueryBacktestResultsUseCase",
+    "GetBacktestCapitalConfigsUseCase",
+    "GetBacktestCapitalConfigUseCase",
+    "CreateBacktestCapitalConfigUseCase",
+    "UpdateBacktestCapitalConfigUseCase",
+    "DeleteBacktestCapitalConfigUseCase",
+    "ExecuteStockPoolBacktestUseCase",
+    "FilterStocksByBacktestUseCase",
 ]

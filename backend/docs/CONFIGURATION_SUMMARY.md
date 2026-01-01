@@ -36,7 +36,7 @@
 ```python
 # 伺服器設定
 API_HOST=0.0.0.0
-API_PORT=8000
+API_PORT=8001
 
 # 應用程式設定
 API_TITLE=Base API
@@ -55,14 +55,14 @@ API_HEALTH_CHECK_URL=/health
 ### **測試配置**
 ```python
 # 測試資料庫設定
-TEST_DB_NAME=base_project_test
+TEST_DB_NAME=trading_path_test
 
 # 測試 JWT 設定
 TEST_JWT_SECRET=test-secret-key-for-testing
 
 # 測試 API 設定
 TEST_API_HOST=localhost
-TEST_API_PORT=8000
+TEST_API_PORT=8001
 
 # 測試用戶設定
 TEST_USERNAME_PREFIX=testuser
@@ -112,7 +112,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-uvicorn.run("main:app", host="0.0.0.0", port=8000)
+uvicorn.run("main:app", host="0.0.0.0", port=8001)
 ```
 
 ### **現在（配置化）**

@@ -11,6 +11,7 @@ from .backtest_result_repository import BacktestResultRepository
 from .user_capital_pool_repository import UserCapitalPoolRepository
 from .strategy_position_repository import StrategyPositionRepository
 from .backtest_history_repository import BacktestHistoryRepository
+from .backtest_capital_config_repository import BacktestCapitalConfigRepository
 
 __all__ = [
     "BacktestRepository",
@@ -21,5 +22,6 @@ __all__ = [
     "UserCapitalPoolRepository",
     "StrategyPositionRepository",
     "BacktestHistoryRepository",
+    "BacktestCapitalConfigRepository",
 ]
 

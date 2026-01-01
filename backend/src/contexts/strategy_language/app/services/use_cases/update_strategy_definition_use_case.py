@@ -73,9 +73,6 @@ class UpdateStrategyDefinitionUseCase:
             Strategy: 更新後的策略實體
         """
         existing_strategy.update_name(strategy_dto.name)
-        existing_strategy.update_group(strategy_dto.group_id)
-        if strategy_dto.root_logic_node_id:
-            existing_strategy.update_root_logic_node(strategy_dto.root_logic_node_id)
         existing_strategy.touch()  # 更新時間戳記
         return existing_strategy
     
@@ -221,11 +218,6 @@ class UpdateStrategyDefinitionUseCase:
             
             # 4. 建立 LogicTree
             nodes = [self._dto_to_node_entity(node_dto) for node_dto in input_dto.logic_tree]
-            
-            # 找出根節點
-            root_nodes = [node for node in nodes if node.is_root()]
-            if root_nodes:
-                strategy.root_logic_node_id = root_nodes[0].id
             
             # 5. 建立 Conditions
             conditions = [

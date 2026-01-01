@@ -43,7 +43,15 @@ class AuthMiddleware(BaseHTTPMiddleware):
             "/openapi.json",
             "/health",
             "/users/register",
-            "/users/login"
+            "/users/login",
+            # 市場資料初始化／同步入口預設開放呼叫（Tiingo 同步）
+            "/market-data/stock-lists/init-jobs",
+            "/market-data/kline-daily/init-jobs",
+            "/market-data/fundamentals/init-jobs",
+            "/market-data/kline-daily/sync-jobs",
+            "/market-data/fundamentals/sync-jobs",
+            "/market-data/stocks/deltas",
+            "/market-data/stocks/backfill-jobs",
         ]
     
     async def dispatch(self, request: Request, call_next: Callable) -> JSONResponse:
@@ -91,7 +99,19 @@ class AuthMiddleware(BaseHTTPMiddleware):
             )
         except Exception as e:
             # 記錄未預期的錯誤
-            logger.error(f"Unexpected error in auth middleware: {str(e)}")
+            import traceback
+            error_msg = str(e)
+            error_type = type(e).__name__
+            try:
+                # 嘗試獲取異常參數，但要處理可能的coroutine對象
+                if hasattr(e, 'args') and e.args:
+                    args_str = ', '.join([str(arg) if not hasattr(arg, '__await__') else '<coroutine>' for arg in e.args])
+                    error_msg = f"{error_type}({args_str})"
+            except Exception:
+                pass
+            logger.error(f"Unexpected error in auth middleware: {error_type}: {error_msg}")
+            # 打印完整的traceback以便調試
+            logger.error(f"Traceback: {traceback.format_exc()}")
             
             # 回傳通用錯誤
             return JSONResponse(

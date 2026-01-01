@@ -3,8 +3,8 @@ get_indicator_cache_dto.py - 取得指標快取 DTO
 定義取得指標快取的輸入和輸出 DTO
 """
 
-from pydantic import BaseModel, Field
-from datetime import date
+from pydantic import BaseModel, Field, ConfigDict
+from datetime import date as dt_date
 from typing import Optional
 
 
@@ -19,12 +19,12 @@ class GetIndicatorCacheInputDTO(BaseModel):
     - params_hash: 參數 hash
     """
     symbol: str = Field(..., description="股票代碼")
-    date: date = Field(..., description="日期")
+    date: dt_date = Field(..., description="日期")
     indicator_name: str = Field(..., description="指標名稱")
     params_hash: str = Field(..., description="參數 hash")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "symbol": "AAPL",
                 "date": "2024-01-15",
@@ -32,6 +32,7 @@ class GetIndicatorCacheInputDTO(BaseModel):
                 "params_hash": "abc123"
             }
         }
+    )
 
 
 class GetIndicatorCacheOutputDTO(BaseModel):
@@ -43,12 +44,13 @@ class GetIndicatorCacheOutputDTO(BaseModel):
     """
     cached_value: Optional[float] = Field(None, description="快取的指標值")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "cached_value": 150.5
             }
         }
+    )
 
 
 

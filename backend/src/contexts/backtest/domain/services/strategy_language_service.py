@@ -25,12 +25,12 @@ class StrategyLanguageService(ABC):
     """
     
     @abstractmethod
-    def evaluate(self, strategy_id: str, symbol: str, date: date) -> Dict[str, Any]:
+    def evaluate(self, strategy_id: int, symbol: str, date: date) -> Dict[str, Any]:
         """
         評估策略對特定股票在指定日期的訊號
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             date: 日期
             

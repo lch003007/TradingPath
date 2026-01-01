@@ -29,12 +29,12 @@ class SqlMonitorConfigRepository(BaseRepository[MonitorConfigsSchema], MonitorCo
         """初始化 MonitorConfig Repository"""
         super().__init__(MonitorConfigsSchema)
     
-    def find_by_id(self, monitor_config_id: str) -> Optional[MonitorConfigEntity]:
+    def find_by_id(self, monitor_config_id: int) -> Optional[MonitorConfigEntity]:
         """
         根據 ID 查詢監督設定
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             監督設定實體，如果不存在則返回 None
@@ -51,12 +51,12 @@ class SqlMonitorConfigRepository(BaseRepository[MonitorConfigsSchema], MonitorCo
                 logger.db_info(f"Fetch by monitor_config_id={monitor_config_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_user_id(self, user_id: str) -> List[MonitorConfigEntity]:
+    def find_by_user_id(self, user_id: int) -> List[MonitorConfigEntity]:
         """
         根據使用者 ID 查詢監督設定列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             監督設定實體列表
@@ -68,12 +68,12 @@ class SqlMonitorConfigRepository(BaseRepository[MonitorConfigsSchema], MonitorCo
             logger.db_info(f"Query by user_id={user_id} table={self.table_name} count={len(configs)}")
             return configs
     
-    def find_by_strategy_id(self, strategy_id: str) -> List[MonitorConfigEntity]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[MonitorConfigEntity]:
         """
         根據策略 ID 查詢監督設定列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             監督設定實體列表
@@ -107,25 +107,37 @@ class SqlMonitorConfigRepository(BaseRepository[MonitorConfigsSchema], MonitorCo
             monitor_config: 要儲存的監督設定實體
             
         Returns:
-            儲存後的監督設定實體
+            儲存後的監督設定實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                config_schema = session.query(MonitorConfigsSchema).filter_by(
-                    monitor_config_id=monitor_config.monitor_config_id
-                ).first()
-                
-                if config_schema:
-                    # 更新現有監督設定
-                    self._update_schema_from_entity(config_schema, monitor_config)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} monitor_config_id={monitor_config.monitor_config_id}")
-                else:
-                    # 新增監督設定
+                # 如果 monitor_config_id 為 0 或 None，表示新實體，需要插入
+                if monitor_config.monitor_config_id == 0 or monitor_config.monitor_config_id is None:
                     config_schema = self._entity_to_schema(monitor_config)
+                    # 設置 monitor_config_id 為 None，讓資料庫自動生成
+                    config_schema.monitor_config_id = None
                     session.add(config_schema)
                     session.flush()
+                    # 更新實體的 monitor_config_id 為資料庫生成的值
+                    monitor_config.monitor_config_id = config_schema.monitor_config_id
                     logger.db_info(f"Insert success table={self.table_name} monitor_config_id={monitor_config.monitor_config_id}")
+                else:
+                    # 嘗試查詢現有監督設定
+                    config_schema = session.query(MonitorConfigsSchema).filter_by(
+                        monitor_config_id=monitor_config.monitor_config_id
+                    ).first()
+                    
+                    if config_schema:
+                        # 更新現有監督設定
+                        self._update_schema_from_entity(config_schema, monitor_config)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} monitor_config_id={monitor_config.monitor_config_id}")
+                    else:
+                        # 如果不存在但 monitor_config_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        config_schema = self._entity_to_schema(monitor_config)
+                        session.add(config_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} monitor_config_id={monitor_config.monitor_config_id}")
                 
                 return monitor_config
                 
@@ -133,12 +145,12 @@ class SqlMonitorConfigRepository(BaseRepository[MonitorConfigsSchema], MonitorCo
                 logger.db_error(f"Save failed table={self.table_name} monitor_config_id={monitor_config.monitor_config_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, monitor_config_id: str) -> bool:
+    def delete(self, monitor_config_id: int) -> bool:
         """
         刪除監督設定
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             是否成功刪除

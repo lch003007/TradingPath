@@ -32,9 +32,9 @@ class UpdateStrategyDefinitionInputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "strategy": {
-                    "id": "strategy-001",
+                    "id": 1,
                     "name": "Updated Golden Cross Strategy",
-                    "group_id": "group-001"
+                    "group_id": 1
                 },
                 "groups": [],
                 "conditions": [],
@@ -51,13 +51,13 @@ class UpdateStrategyDefinitionOutputDTO(BaseModel):
     - strategy_id: 策略 ID
     - success: 是否成功
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     success: bool = Field(..., description="是否成功")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001",
+                "strategy_id": 1,
                 "success": True
             }
         }

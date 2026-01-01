@@ -27,21 +27,21 @@ class StrategyMonitorTask:
     - 監督服務執行監督任務時
     - 監督服務更新任務執行時間時
     """
-    task_id: str
-    monitor_config_id: str
+    task_id: int
+    monitor_config_id: int
     last_executed_at: Optional[datetime]
     
     @staticmethod
     def create(
-        monitor_config_id: str,
-        task_id: Optional[str] = None
+        monitor_config_id: int,
+        task_id: Optional[int] = None
     ) -> "StrategyMonitorTask":
         """
         建立新的策略監督任務實體
         
         Args:
-            monitor_config_id: 監督設定 ID（必填）
-            task_id: 任務 ID（可選，如果不提供則由系統生成）
+            monitor_config_id: 監督設定 ID（必填，整數）
+            task_id: 任務 ID（可選，如果不提供則由資料庫自動生成，設為0）
             
         Returns:
             新的 StrategyMonitorTask 實體
@@ -50,17 +50,18 @@ class StrategyMonitorTask:
             ValueError: 任務資料不合法
         """
         # 驗證監督設定 ID
-        if not monitor_config_id or not monitor_config_id.strip():
-            raise ValueError("Monitor config ID cannot be empty")
+        if monitor_config_id is None or monitor_config_id <= 0:
+            raise ValueError("Monitor config ID must be a positive integer")
         
-        # 生成 ID（如果未提供）
+        # 如果未提供 task_id，設為 0（讓資料庫自動生成）
         if task_id is None:
-            import uuid
-            task_id = f"task-{uuid.uuid4().hex[:8]}"
+            task_id = 0
+        elif task_id < 0:
+            raise ValueError("Task ID must be a non-negative integer")
         
         return StrategyMonitorTask(
             task_id=task_id,
-            monitor_config_id=monitor_config_id.strip(),
+            monitor_config_id=monitor_config_id,
             last_executed_at=None
         )
     

@@ -18,8 +18,8 @@ class PushAlertNotificationInputDTO(BaseModel):
     - message: 通知訊息
     - price: 股票價格
     """
-    monitor_config_id: str = Field(..., description="監督設定 ID")
-    strategy_id: str = Field(..., description="策略 ID")
+    monitor_config_id: int = Field(..., description="監督設定 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     symbol: str = Field(..., description="股票代碼")
     signal_type: str = Field(..., description="訊號類型（'BUY' 或 'SELL'）")
     message: str = Field(..., description="通知訊息")
@@ -28,8 +28,8 @@ class PushAlertNotificationInputDTO(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "monitor_config_id": "monitor-config-001",
-                "strategy_id": "strategy-001",
+                "monitor_config_id": 1,
+                "strategy_id": 1,
                 "symbol": "AAPL",
                 "signal_type": "BUY",
                 "message": "價格突破阻力位",

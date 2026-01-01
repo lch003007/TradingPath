@@ -5,16 +5,12 @@ UserPortfolio Domain Errors
 
 from .user_portfolio_errors import (
     UserPortfolioDomainError,
-    UserCapitalPoolNotFoundError,
-    InvalidCapitalOperationError,
     PositionNotFoundError,
     PositionUpdateError,
 )
 
 __all__ = [
     "UserPortfolioDomainError",
-    "UserCapitalPoolNotFoundError",
-    "InvalidCapitalOperationError",
     "PositionNotFoundError",
     "PositionUpdateError",
 ]

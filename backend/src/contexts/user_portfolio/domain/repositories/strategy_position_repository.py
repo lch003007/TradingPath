@@ -35,12 +35,12 @@ class StrategyPositionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, position_id: str) -> Optional[StrategyPosition]:
+    def find_by_id(self, position_id: int) -> Optional[StrategyPosition]:
         """
         根據 ID 查詢策略持倉
         
         Args:
-            position_id: 持倉 ID
+            position_id: 持倉 ID（整數）
             
         Returns:
             策略持倉實體，如果不存在則返回 None
@@ -50,14 +50,14 @@ class StrategyPositionRepository(ABC):
     @abstractmethod
     def find_by_strategy_and_symbol(
         self,
-        strategy_id: str,
+        strategy_id: int,
         symbol: str
     ) -> Optional[StrategyPosition]:
         """
         根據策略 ID 和股票代碼查詢策略持倉
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -66,12 +66,12 @@ class StrategyPositionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[StrategyPosition]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[StrategyPosition]:
         """
         根據策略 ID 查詢所有持倉
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -79,12 +79,12 @@ class StrategyPositionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_user_id(self, user_id: str) -> List[StrategyPosition]:
+    def find_by_user_id(self, user_id: int) -> List[StrategyPosition]:
         """
         根據使用者 ID 查詢所有持倉
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -94,15 +94,15 @@ class StrategyPositionRepository(ABC):
     @abstractmethod
     def find_by_user_and_strategy(
         self,
-        user_id: str,
-        strategy_id: str
+        user_id: int,
+        strategy_id: int
     ) -> List[StrategyPosition]:
         """
         根據使用者 ID 和策略 ID 查詢所有持倉
         
         Args:
-            user_id: 使用者 ID
-            strategy_id: 策略 ID
+            user_id: 使用者 ID（整數）
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -120,12 +120,12 @@ class StrategyPositionRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, position_id: str) -> bool:
+    def delete(self, position_id: int) -> bool:
         """
         刪除策略持倉
         
         Args:
-            position_id: 持倉 ID
+            position_id: 持倉 ID（整數）
             
         Returns:
             是否刪除成功

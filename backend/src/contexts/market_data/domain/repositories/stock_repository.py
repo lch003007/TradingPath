@@ -96,6 +96,28 @@ class StockRepository(ABC):
         pass
     
     @abstractmethod
+    def find_by_exchanges(
+        self,
+        exchanges: List[str],
+        is_active: Optional[bool] = True,
+        limit: Optional[int] = None,
+        offset: Optional[int] = None
+    ) -> List[Stock]:
+        """
+        根據多個交易所查詢股票
+        
+        Args:
+            exchanges: 交易所代碼列表
+            is_active: 是否啟用（預設為 True，只查詢 is_active=True 的股票）
+            limit: 限制筆數
+            offset: 偏移量
+            
+        Returns:
+            股票實體列表
+        """
+        pass
+    
+    @abstractmethod
     def exists_by_symbol(self, symbol: str) -> bool:
         """
         檢查股票代碼是否存在

@@ -48,9 +48,56 @@ from .save_backtest_history_record_dto import (
     SaveBacktestHistoryRecordOutputDTO,
 )
 
+from .query_backtest_results_dto import (
+    QueryBacktestResultsInputDTO,
+    QueryBacktestResultsOutputDTO,
+    BacktestResultItemDTO,
+)
+
 from .get_backtest_history_record_dto import (
     GetBacktestHistoryRecordInputDTO,
     GetBacktestHistoryRecordOutputDTO,
+)
+
+from .create_backtest_task_dto import (
+    CreateBacktestTaskInputDTO,
+    CreateBacktestTaskOutputDTO,
+    BacktestTaskDTO,
+)
+
+from .get_backtest_capital_configs_dto import (
+    GetBacktestCapitalConfigsOutputDTO,
+    BacktestCapitalConfigItemDTO,
+)
+
+from .get_backtest_capital_config_dto import (
+    GetBacktestCapitalConfigOutputDTO,
+)
+
+from .create_backtest_capital_config_dto import (
+    CreateBacktestCapitalConfigInputDTO,
+    CreateBacktestCapitalConfigOutputDTO,
+)
+
+from .update_backtest_capital_config_dto import (
+    UpdateBacktestCapitalConfigInputDTO,
+    UpdateBacktestCapitalConfigOutputDTO,
+)
+
+from .delete_backtest_capital_config_dto import (
+    DeleteBacktestCapitalConfigOutputDTO,
+)
+
+from .execute_stock_pool_backtest_dto import (
+    ExecuteStockPoolBacktestInputDTO,
+    ExecuteStockPoolBacktestOutputDTO,
+    StockBacktestResultDTO,
+    TradeRecordDTO,
+)
+
+from .filter_stocks_by_backtest_dto import (
+    FilterStocksByBacktestInputDTO,
+    FilterStocksByBacktestOutputDTO,
 )
 
 __all__ = [
@@ -81,7 +128,36 @@ __all__ = [
     # SaveBacktestHistoryRecord
     "SaveBacktestHistoryRecordInputDTO",
     "SaveBacktestHistoryRecordOutputDTO",
+    # QueryBacktestResults
+    "QueryBacktestResultsInputDTO",
+    "QueryBacktestResultsOutputDTO",
+    "BacktestResultItemDTO",
     # GetBacktestHistoryRecord
     "GetBacktestHistoryRecordInputDTO",
     "GetBacktestHistoryRecordOutputDTO",
+    # CreateBacktestTask
+    "CreateBacktestTaskInputDTO",
+    "CreateBacktestTaskOutputDTO",
+    "BacktestTaskDTO",
+    # GetBacktestCapitalConfigs
+    "GetBacktestCapitalConfigsOutputDTO",
+    "BacktestCapitalConfigItemDTO",
+    # GetBacktestCapitalConfig
+    "GetBacktestCapitalConfigOutputDTO",
+    # CreateBacktestCapitalConfig
+    "CreateBacktestCapitalConfigInputDTO",
+    "CreateBacktestCapitalConfigOutputDTO",
+    # UpdateBacktestCapitalConfig
+    "UpdateBacktestCapitalConfigInputDTO",
+    "UpdateBacktestCapitalConfigOutputDTO",
+    # DeleteBacktestCapitalConfig
+    "DeleteBacktestCapitalConfigOutputDTO",
+    # ExecuteStockPoolBacktest
+    "ExecuteStockPoolBacktestInputDTO",
+    "ExecuteStockPoolBacktestOutputDTO",
+    "StockBacktestResultDTO",
+    "TradeRecordDTO",
+    # FilterStocksByBacktest
+    "FilterStocksByBacktestInputDTO",
+    "FilterStocksByBacktestOutputDTO",
 ]

@@ -1,36 +1,11 @@
 """
-user_stock_pools.py - UserStockPools ORM 模型
-定義使用者股票池資料表結構
+user_stock_pools.py - Screening context 使用共享的 UserStockPools 模型
+這裡僅匯入並重用 stock_pool context 的定義，避免重複宣告同一張表
 """
 
-from sqlalchemy import Column, String, Text
-from src.core.db.connection import Base
+from src.contexts.stock_pool.infra.schema.user_stock_pools import (
+    UserStockPools as StockPoolUserStockPools,
+)
 
-
-class UserStockPools(Base):
-    """
-    使用者股票池模型
-    
-    對應資料表：user_stock_pools
-    主鍵：pool_id
-    """
-    __tablename__ = "user_stock_pools"
-    
-    # 主鍵
-    pool_id = Column(String, primary_key=True, index=True)
-    
-    # 基本資訊
-    user_id = Column(String, nullable=False, index=True)
-    name = Column(String, nullable=False)
-    symbols = Column(Text, nullable=False)  # JSON 格式的股票代碼列表
-    
-    def __repr__(self):
-        return f"<UserStockPools(pool_id='{self.pool_id}', user_id='{self.user_id}', name='{self.name}')>"
-
-
-
-
-
-
-
-
+# 提供同名匯出，讓現有引用不需修改路徑
+UserStockPools = StockPoolUserStockPools

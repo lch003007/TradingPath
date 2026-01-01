@@ -35,23 +35,35 @@ class SqlDefaultStockPoolRepository(BaseRepository[DefaultStockPoolsSchema], Def
             stock_pool: 要儲存的預設股票池實體
             
         Returns:
-            儲存後的預設股票池實體
+            儲存後的預設股票池實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                pool_schema = session.query(DefaultStockPoolsSchema).filter_by(pool_id=stock_pool.pool_id).first()
-                
-                if pool_schema:
-                    # 更新現有股票池
-                    self._update_schema_from_entity(pool_schema, stock_pool)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} pool_id={stock_pool.pool_id}")
-                else:
-                    # 新增股票池
+                # 如果 pool_id 為 0 或 None，表示新實體，需要插入
+                if stock_pool.pool_id == 0 or stock_pool.pool_id is None:
                     pool_schema = self._entity_to_schema(stock_pool)
+                    # 設置 pool_id 為 None，讓資料庫自動生成
+                    pool_schema.pool_id = None
                     session.add(pool_schema)
                     session.flush()
+                    # 更新實體的 pool_id 為資料庫生成的值
+                    stock_pool.pool_id = pool_schema.pool_id
                     logger.db_info(f"Insert success table={self.table_name} pool_id={stock_pool.pool_id}")
+                else:
+                    # 嘗試查詢現有股票池
+                    pool_schema = session.query(DefaultStockPoolsSchema).filter_by(pool_id=stock_pool.pool_id).first()
+                    
+                    if pool_schema:
+                        # 更新現有股票池
+                        self._update_schema_from_entity(pool_schema, stock_pool)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} pool_id={stock_pool.pool_id}")
+                    else:
+                        # 如果不存在但 pool_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        pool_schema = self._entity_to_schema(stock_pool)
+                        session.add(pool_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} pool_id={stock_pool.pool_id}")
                 
                 return stock_pool
                 
@@ -59,12 +71,12 @@ class SqlDefaultStockPoolRepository(BaseRepository[DefaultStockPoolsSchema], Def
                 logger.db_error(f"Save failed table={self.table_name} pool_id={stock_pool.pool_id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, pool_id: str) -> Optional[DefaultStockPoolEntity]:
+    def find_by_id(self, pool_id: int) -> Optional[DefaultStockPoolEntity]:
         """
         根據 ID 查詢預設股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             預設股票池實體，如果不存在則返回 None
@@ -113,12 +125,12 @@ class SqlDefaultStockPoolRepository(BaseRepository[DefaultStockPoolsSchema], Def
             logger.db_info(f"Query all table={self.table_name} count={len(pools)}")
             return pools
     
-    def delete(self, pool_id: str) -> bool:
+    def delete(self, pool_id: int) -> bool:
         """
         刪除預設股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             是否刪除成功

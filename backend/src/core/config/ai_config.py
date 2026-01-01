@@ -49,6 +49,9 @@ class AIConfig(BaseSettings):
     enable_cache: bool = Field(default=False, env="AI_ENABLE_CACHE")
     cache_ttl: int = Field(default=3600, env="AI_CACHE_TTL")
     
+    # 市場資料來源 (Tiingo)
+    tiingo_base_url: str = Field(default="https://api.tiingo.com", env="TIINGO_BASE_URL")
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

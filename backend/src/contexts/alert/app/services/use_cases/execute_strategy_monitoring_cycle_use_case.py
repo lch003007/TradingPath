@@ -113,9 +113,9 @@ class ExecuteStrategyMonitoringCycleUseCase:
         logger.info(f"ExecuteStrategyMonitoringCycleUseCase.execute - 開始執行策略監督週期 task_id={input_dto.task_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.task_id or not input_dto.task_id.strip():
-                raise AlertNotFoundError("任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
+            if input_dto.task_id is None or input_dto.task_id <= 0:
+                raise AlertNotFoundError("任務 ID 不可為空且必須是正整數")
             
             # 依 taskId 取得 StrategyMonitorTask
             task = self.strategy_monitor_task_repository.find_by_id(input_dto.task_id)

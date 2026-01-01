@@ -14,9 +14,9 @@ class StrategyPositionDTO(BaseModel):
     
     用於輸出 DTO 中表示策略持倉
     """
-    position_id: str = Field(..., description="持倉 ID")
-    strategy_id: str = Field(..., description="策略 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    position_id: int = Field(..., gt=0, description="持倉 ID（整數）")
+    strategy_id: int = Field(..., gt=0, description="策略 ID（整數）")
+    user_id: int = Field(..., gt=0, description="使用者 ID（整數）")
     symbol: str = Field(..., description="股票代碼")
     quantity: float = Field(..., ge=0, description="持倉數量")
     avg_price: float = Field(..., ge=0, description="平均價格")
@@ -35,9 +35,9 @@ class ManageStrategyPositionInputDTO(BaseModel):
     - quantity: 持倉數量
     - avg_price: 平均價格
     """
-    position_id: Optional[str] = Field(None, description="持倉 ID（可選，如果為 None 則建立新的持倉）")
-    strategy_id: str = Field(..., description="策略 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    position_id: Optional[int] = Field(None, gt=0, description="持倉 ID（可選，如果為 None 則建立新的持倉）")
+    strategy_id: int = Field(..., gt=0, description="策略 ID（整數）")
+    user_id: int = Field(..., gt=0, description="使用者 ID（必須為正整數）")
     symbol: str = Field(..., description="股票代碼")
     quantity: float = Field(..., ge=0, description="持倉數量")
     avg_price: float = Field(..., gt=0, description="平均價格（必須大於 0）")
@@ -46,8 +46,8 @@ class ManageStrategyPositionInputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "position_id": None,
-                "strategy_id": "strategy-001",
-                "user_id": "user-001",
+                "strategy_id": 1,
+                "user_id": 1,
                 "symbol": "AAPL",
                 "quantity": 100.0,
                 "avg_price": 150.0
@@ -68,10 +68,10 @@ class ManageStrategyPositionOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "position": {
-                    "position_id": "position-001",
-                    "strategy_id": "strategy-001",
-                    "user_id": "user-001",
-                    "symbol": "AAPL",
+                "position_id": 1,
+                "strategy_id": 1,
+                "user_id": 1,
+                "symbol": "AAPL",
                     "quantity": 100.0,
                     "avg_price": 150.0,
                     "updated_at": "2024-01-15T10:30:00"

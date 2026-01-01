@@ -24,12 +24,12 @@ class UserCapitalPoolRepository(ABC):
     """
     
     @abstractmethod
-    def find_by_id(self, user_capital_pool_id: str) -> Optional[dict]:
+    def find_by_id(self, user_capital_pool_id: int) -> Optional[dict]:
         """
         根據 ID 查詢使用者資金池資訊
         
         Args:
-            user_capital_pool_id: 使用者資金池 ID
+            user_capital_pool_id: 使用者資金池 ID（整數）
             
         Returns:
             資金池資訊字典，如果不存在則返回 None
@@ -42,12 +42,12 @@ class UserCapitalPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def get_available_capital(self, user_capital_pool_id: str) -> float:
+    def get_available_capital(self, user_capital_pool_id: int) -> float:
         """
         取得可用資金
         
         Args:
-            user_capital_pool_id: 使用者資金池 ID
+            user_capital_pool_id: 使用者資金池 ID（整數）
             
         Returns:
             可用資金金額（>= 0）

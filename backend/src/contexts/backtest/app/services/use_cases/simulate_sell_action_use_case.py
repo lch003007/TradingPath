@@ -75,9 +75,7 @@ class SimulateSellActionUseCase:
         logger.info(f"SimulateSellActionUseCase.execute - 開始模擬賣出動作 backtest_id={input_dto.backtest_id} symbol={input_dto.order.symbol}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             if not input_dto.order:
                 raise BacktestValidationError("下單請求不可為空")

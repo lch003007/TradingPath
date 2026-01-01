@@ -17,38 +17,6 @@ class UserPortfolioDomainError(DomainError):
     pass
 
 
-class UserCapitalPoolNotFoundError(UserPortfolioDomainError):
-    """
-    UserCapitalPoolNotFoundError - 使用者資金池不存在錯誤
-    
-    用途：找不到指定的使用者資金池
-    狀態碼：404 Not Found
-    """
-    
-    def __init__(self, message: str = "User capital pool not found", details=None):
-        super().__init__(message, details)
-    
-    @property
-    def status_code(self) -> int:
-        return 404
-
-
-class InvalidCapitalOperationError(UserPortfolioDomainError):
-    """
-    InvalidCapitalOperationError - 無效資金操作錯誤
-    
-    用途：資金操作不合法或違反業務規則（例如：可用資金不足、已用資金不足等）
-    狀態碼：422 Unprocessable Entity
-    """
-    
-    def __init__(self, message: str = "Invalid capital operation", details=None):
-        super().__init__(message, details)
-    
-    @property
-    def status_code(self) -> int:
-        return 422
-
-
 class PositionNotFoundError(UserPortfolioDomainError):
     """
     PositionNotFoundError - 持倉不存在錯誤

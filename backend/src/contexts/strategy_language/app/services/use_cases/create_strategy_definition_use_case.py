@@ -42,7 +42,8 @@ class CreateStrategyDefinitionUseCase:
         strategy_repository: StrategyRepository,
         strategy_group_repository: StrategyGroupRepository,
         condition_repository: ConditionRepository,
-        logic_tree_repository: LogicTreeRepository
+        logic_tree_repository: LogicTreeRepository,
+        strategy_group_member_repository=None,
     ):
         """
         初始化 CreateStrategyDefinitionUseCase
@@ -57,6 +58,7 @@ class CreateStrategyDefinitionUseCase:
         self.strategy_group_repository = strategy_group_repository
         self.condition_repository = condition_repository
         self.logic_tree_repository = logic_tree_repository
+        self.strategy_group_member_repository = strategy_group_member_repository
     
     def _dto_to_strategy_entity(self, strategy_dto) -> Strategy:
         """
@@ -70,8 +72,8 @@ class CreateStrategyDefinitionUseCase:
         """
         return Strategy.create(
             name=strategy_dto.name,
-            group_id=strategy_dto.group_id,
-            root_logic_node_id=strategy_dto.root_logic_node_id or "",
+            buy_condition_group_id=0,
+            sell_condition_group_id=0,
             strategy_id=strategy_dto.id
         )
     
@@ -201,11 +203,6 @@ class CreateStrategyDefinitionUseCase:
             # 4. 建立 LogicTree（需要先建立，因為條件可能引用節點）
             nodes = [self._dto_to_node_entity(node_dto) for node_dto in input_dto.logic_tree]
             
-            # 找出根節點
-            root_nodes = [node for node in nodes if node.is_root()]
-            if root_nodes:
-                strategy.root_logic_node_id = root_nodes[0].id
-            
             # 5. 建立 Conditions
             conditions = [
                 self._dto_to_condition_entity(condition_dto, strategy.id)
@@ -228,7 +225,7 @@ class CreateStrategyDefinitionUseCase:
                 self.condition_repository.save(condition)
                 logger.info(f"CreateStrategyDefinitionUseCase.execute - 已儲存條件 condition_id={condition.id}")
             
-            # 儲存策略（最後儲存，因為需要 root_logic_node_id）
+            # 儲存策略
             saved_strategy = self.strategy_repository.save(strategy)
             logger.info(f"CreateStrategyDefinitionUseCase.execute - 已儲存策略 strategy_id={saved_strategy.id}")
             

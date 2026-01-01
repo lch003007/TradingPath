@@ -34,23 +34,35 @@ class SqlStrategyGroupRepository(BaseRepository[StrategyGroupsSchema], StrategyG
             group: 要儲存的策略群組實體
             
         Returns:
-            儲存後的策略群組實體
+            儲存後的策略群組實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                group_schema = session.query(StrategyGroupsSchema).filter_by(id=group.id).first()
-                
-                if group_schema:
-                    # 更新現有群組
-                    self._update_schema_from_entity(group_schema, group)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} id={group.id}")
-                else:
-                    # 新增群組
+                # 如果 id 為 0 或 None，表示新實體，需要插入
+                if group.id == 0 or group.id is None:
                     group_schema = self._entity_to_schema(group)
+                    # 設置 id 為 None，讓資料庫自動生成
+                    group_schema.id = None
                     session.add(group_schema)
                     session.flush()
+                    # 更新實體的 id 為資料庫生成的值
+                    group.id = group_schema.id
                     logger.db_info(f"Insert success table={self.table_name} id={group.id}")
+                else:
+                    # 嘗試查詢現有群組
+                    group_schema = session.query(StrategyGroupsSchema).filter_by(id=group.id).first()
+                    
+                    if group_schema:
+                        # 更新現有群組
+                        self._update_schema_from_entity(group_schema, group)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} id={group.id}")
+                    else:
+                        # 如果不存在但 id 不為 0，則插入（可能是在其他 session 中創建的）
+                        group_schema = self._entity_to_schema(group)
+                        session.add(group_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} id={group.id}")
                 
                 return group
                 
@@ -58,12 +70,12 @@ class SqlStrategyGroupRepository(BaseRepository[StrategyGroupsSchema], StrategyG
                 logger.db_error(f"Save failed table={self.table_name} id={group.id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, group_id: str) -> Optional[StrategyGroupEntity]:
+    def find_by_id(self, group_id: int) -> Optional[StrategyGroupEntity]:
         """
         根據 ID 查詢策略群組
         
         Args:
-            group_id: 群組 ID
+            group_id: 群組 ID（整數）
             
         Returns:
             策略群組實體，如果不存在則返回 None
@@ -92,12 +104,12 @@ class SqlStrategyGroupRepository(BaseRepository[StrategyGroupsSchema], StrategyG
             logger.db_info(f"Query all table={self.table_name} count={len(groups)}")
             return groups
     
-    def delete(self, group_id: str) -> bool:
+    def delete(self, group_id: int) -> bool:
         """
         刪除策略群組
         
         Args:
-            group_id: 群組 ID
+            group_id: 群組 ID（整數）
             
         Returns:
             是否刪除成功

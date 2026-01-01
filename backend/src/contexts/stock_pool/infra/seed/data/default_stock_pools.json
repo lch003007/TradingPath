@@ -1,25 +1,24 @@
 {
   "data": [
     {
-      "pool_id": "default-pool-001",
+      "pool_id": null,
       "name": "上市股票池",
       "symbols": "[\"AAPL\",\"MSFT\",\"GOOGL\",\"AMZN\",\"TSLA\"]"
     },
     {
-      "pool_id": "default-pool-002",
+      "pool_id": null,
       "name": "上櫃股票池",
       "symbols": "[\"TWTR\",\"NFLX\",\"META\",\"NVDA\",\"AMD\"]"
     },
     {
-      "pool_id": "default-pool-003",
+      "pool_id": null,
       "name": "ETF 股票池",
       "symbols": "[\"SPY\",\"QQQ\",\"IWM\",\"DIA\",\"VTI\"]"
     },
     {
-      "pool_id": "default-pool-004",
+      "pool_id": null,
       "name": "大盤權值股",
       "symbols": "[\"AAPL\",\"MSFT\",\"GOOGL\",\"AMZN\",\"TSLA\",\"META\",\"NVDA\",\"BRK.B\",\"UNH\",\"JNJ\"]"
     }
   ]
 }
-

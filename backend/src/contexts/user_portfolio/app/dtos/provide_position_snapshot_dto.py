@@ -13,7 +13,7 @@ class PositionSnapshotDTO(BaseModel):
     
     用於輸出 DTO 中表示持倉快照
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., gt=0, description="策略 ID（整數）")
     symbol: str = Field(..., description="股票代碼")
     quantity: float = Field(..., ge=0, description="持倉數量")
     avg_price: float = Field(..., ge=0, description="平均價格")
@@ -30,15 +30,15 @@ class ProvidePositionSnapshotInputDTO(BaseModel):
     - user_id: 使用者 ID
     - symbol: 股票代碼
     """
-    strategy_id: str = Field(..., description="策略 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    strategy_id: int = Field(..., gt=0, description="策略 ID（整數）")
+    user_id: int = Field(..., gt=0, description="使用者 ID（必須為正整數）")
     symbol: str = Field(..., description="股票代碼")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001",
-                "user_id": "user-001",
+                "strategy_id": 1,
+                "user_id": 1,
                 "symbol": "AAPL"
             }
         }
@@ -57,7 +57,7 @@ class ProvidePositionSnapshotOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "snapshot": {
-                    "strategy_id": "strategy-001",
+                    "strategy_id": 1,
                     "symbol": "AAPL",
                     "quantity": 100.0,
                     "avg_price": 150.0,

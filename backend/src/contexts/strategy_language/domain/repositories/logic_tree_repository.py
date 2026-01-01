@@ -31,12 +31,12 @@ class LogicTreeRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, node_id: str) -> Optional[LogicTreeNode]:
+    def find_by_id(self, node_id: int) -> Optional[LogicTreeNode]:
         """
         根據 ID 查詢邏輯樹節點
         
         Args:
-            node_id: 節點 ID
+            node_id: 節點 ID（整數）
             
         Returns:
             邏輯樹節點實體，如果不存在則返回 None
@@ -44,12 +44,12 @@ class LogicTreeRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_parent_id(self, parent_id: str) -> List[LogicTreeNode]:
+    def find_by_parent_id(self, parent_id: int) -> List[LogicTreeNode]:
         """
         根據父節點 ID 查詢子節點列表
         
         Args:
-            parent_id: 父節點 ID
+            parent_id: 父節點 ID（整數）
             
         Returns:
             子節點實體列表
@@ -57,12 +57,12 @@ class LogicTreeRepository(ABC):
         pass
     
     @abstractmethod
-    def find_children(self, node_id: str) -> List[LogicTreeNode]:
+    def find_children(self, node_id: int) -> List[LogicTreeNode]:
         """
         查詢節點的所有子節點
         
         Args:
-            node_id: 節點 ID
+            node_id: 節點 ID（整數）
             
         Returns:
             子節點實體列表
@@ -70,12 +70,12 @@ class LogicTreeRepository(ABC):
         pass
     
     @abstractmethod
-    def find_root_nodes(self, strategy_id: str) -> List[LogicTreeNode]:
+    def find_root_nodes(self, strategy_id: int) -> List[LogicTreeNode]:
         """
         查詢策略的所有根節點
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             根節點實體列表
@@ -83,12 +83,12 @@ class LogicTreeRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, node_id: str) -> bool:
+    def delete(self, node_id: int) -> bool:
         """
         刪除邏輯樹節點
         
         Args:
-            node_id: 節點 ID
+            node_id: 節點 ID（整數）
             
         Returns:
             是否刪除成功

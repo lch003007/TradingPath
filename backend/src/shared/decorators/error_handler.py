@@ -5,6 +5,7 @@ error_handler.py - 統一錯誤處理裝飾器
 
 import functools
 from typing import Any, Callable, Type, Union
+import asyncio
 from src.shared.errors.base_error import BaseError
 from src.core.logger.logger import logger
 
@@ -23,23 +24,40 @@ def handle_errors(
         log_error: 是否記錄錯誤日誌
     """
     def decorator(func: Callable) -> Callable:
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs) -> Any:
-            try:
-                return func(*args, **kwargs)
-            except error_types as e:
-                if log_error:
-                    logger.error(f"Error in {func.__name__}: {str(e)}")
-                
-                # 如果是 BaseError，直接重新拋出
-                if isinstance(e, BaseError):
-                    raise e
-                
-                # 其他錯誤轉換為 SystemError
-                from src.shared.errors.system_error import SystemError
-                raise SystemError(default_message) from e
-        
-        return wrapper
+        """
+        支援同步與非同步函式。若被裝飾的是 async 函式，將會 await 它，
+        避免返回 coroutine 而未被 await 的問題。
+        """
+        if asyncio.iscoroutinefunction(func):
+            @functools.wraps(func)
+            async def async_wrapper(*args, **kwargs) -> Any:
+                try:
+                    return await func(*args, **kwargs)
+                except error_types as e:
+                    if log_error:
+                        logger.error(f"Error in {func.__name__}: {str(e)}")
+                    
+                    if isinstance(e, BaseError):
+                        raise e
+                    
+                    from src.shared.errors.system_error import SystemError
+                    raise SystemError(default_message) from e
+            return async_wrapper
+        else:
+            @functools.wraps(func)
+            def wrapper(*args, **kwargs) -> Any:
+                try:
+                    return func(*args, **kwargs)
+                except error_types as e:
+                    if log_error:
+                        logger.error(f"Error in {func.__name__}: {str(e)}")
+                    
+                    if isinstance(e, BaseError):
+                        raise e
+                    
+                    from src.shared.errors.system_error import SystemError
+                    raise SystemError(default_message) from e
+            return wrapper
     return decorator
 
 

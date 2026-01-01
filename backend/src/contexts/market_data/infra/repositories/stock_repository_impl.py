@@ -160,6 +160,46 @@ class SqlStockRepository(BaseRepository[StocksSchema], StockRepository):
             logger.db_info(f"Query by exchange={exchange} table={self.table_name} count={len(stocks)}")
             return stocks
     
+    def find_by_exchanges(
+        self,
+        exchanges: List[str],
+        is_active: Optional[bool] = True,
+        limit: Optional[int] = None,
+        offset: Optional[int] = None
+    ) -> List[StockEntity]:
+        """
+        根據多個交易所查詢股票
+        
+        Args:
+            exchanges: 交易所代碼列表
+            is_active: 是否啟用（預設為 True，只查詢 is_active=True 的股票）
+            limit: 限制筆數
+            offset: 偏移量
+            
+        Returns:
+            股票實體列表
+        """
+        with get_session() as session:
+            # 將交易所代碼轉為大寫
+            exchanges_upper = [ex.upper() for ex in exchanges]
+            
+            query = session.query(StocksSchema).filter(StocksSchema.exchange.in_(exchanges_upper))
+            
+            # 只查詢 is_active=True 的股票
+            if is_active is not None:
+                query = query.filter(StocksSchema.is_active == is_active)
+            
+            if offset:
+                query = query.offset(offset)
+            if limit:
+                query = query.limit(limit)
+            
+            stock_schemas = query.all()
+            stocks = [self._schema_to_entity(schema) for schema in stock_schemas]
+            
+            logger.db_info(f"Query by exchanges={exchanges_upper} is_active={is_active} table={self.table_name} count={len(stocks)}")
+            return stocks
+    
     def exists_by_symbol(self, symbol: str) -> bool:
         """
         檢查股票代碼是否存在

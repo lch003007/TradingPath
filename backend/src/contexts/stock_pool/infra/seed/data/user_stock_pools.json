@@ -1,26 +1,25 @@
 {
   "data": [
     {
-      "pool_id": "user-pool-001",
-      "user_id": "user-001",
+      "pool_id": null,
+      "user_id": 1,
       "name": "我的關注股票",
       "symbols": "[\"AAPL\",\"MSFT\",\"GOOGL\"]",
       "updated_at": "2024-01-15T10:30:00"
     },
     {
-      "pool_id": "user-pool-002",
-      "user_id": "user-001",
+      "pool_id": null,
+      "user_id": 1,
       "name": "科技股組合",
       "symbols": "[\"AAPL\",\"MSFT\",\"GOOGL\",\"AMZN\",\"META\"]",
       "updated_at": "2024-01-16T14:20:00"
     },
     {
-      "pool_id": "user-pool-003",
-      "user_id": "user-002",
+      "pool_id": null,
+      "user_id": 2,
       "name": "投資組合 A",
       "symbols": "[\"TSLA\",\"NVDA\",\"AMD\"]",
       "updated_at": "2024-01-17T09:15:00"
     }
   ]
 }
-

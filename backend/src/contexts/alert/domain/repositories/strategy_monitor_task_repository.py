@@ -36,12 +36,12 @@ class StrategyMonitorTaskRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, task_id: str) -> Optional[StrategyMonitorTask]:
+    def find_by_id(self, task_id: int) -> Optional[StrategyMonitorTask]:
         """
         根據 ID 查詢策略監督任務
         
         Args:
-            task_id: 任務 ID
+            task_id: 任務 ID（整數）
             
         Returns:
             策略監督任務實體，如果不存在則返回 None
@@ -49,12 +49,12 @@ class StrategyMonitorTaskRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_monitor_config_id(self, monitor_config_id: str) -> Optional[StrategyMonitorTask]:
+    def find_by_monitor_config_id(self, monitor_config_id: int) -> Optional[StrategyMonitorTask]:
         """
         根據監督設定 ID 查詢策略監督任務
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             策略監督任務實體，如果不存在則返回 None
@@ -72,12 +72,12 @@ class StrategyMonitorTaskRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, task_id: str) -> bool:
+    def delete(self, task_id: int) -> bool:
         """
         刪除策略監督任務
         
         Args:
-            task_id: 任務 ID
+            task_id: 任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

@@ -1,27 +1,27 @@
 {
   "data": [
     {
-      "monitor_config_id": "monitor-config-001",
-      "user_id": "user-001",
-      "strategy_id": "strategy-001",
+      "monitor_config_id": null,
+      "user_id": 1,
+      "strategy_id": 1,
       "symbols": "[\"AAPL\", \"MSFT\", \"GOOGL\"]",
       "stock_pool_id": null,
       "snapshot_stock_pool_symbols": null,
       "execution_frequency": "0 * * * *"
     },
     {
-      "monitor_config_id": "monitor-config-002",
-      "user_id": "user-001",
-      "strategy_id": "strategy-002",
+      "monitor_config_id": null,
+      "user_id": 1,
+      "strategy_id": 2,
       "symbols": null,
-      "stock_pool_id": "pool-001",
+      "stock_pool_id": 1,
       "snapshot_stock_pool_symbols": "[\"TSLA\", \"NVDA\", \"AMZN\"]",
       "execution_frequency": "0 0 * * *"
     },
     {
-      "monitor_config_id": "monitor-config-003",
-      "user_id": "user-002",
-      "strategy_id": "strategy-001",
+      "monitor_config_id": null,
+      "user_id": 2,
+      "strategy_id": 1,
       "symbols": "[\"META\", \"NFLX\"]",
       "stock_pool_id": null,
       "snapshot_stock_pool_symbols": null,
@@ -29,5 +29,3 @@
     }
   ]
 }
-
-

@@ -55,15 +55,7 @@ class SaveBacktestHistoryRecordUseCase:
         logger.info(f"SaveBacktestHistoryRecordUseCase.execute - 開始儲存回測歷史紀錄 user_id={input_dto.user_id} strategy_id={input_dto.strategy_id} backtest_id={input_dto.backtest_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.user_id or not input_dto.user_id.strip():
-                raise BacktestValidationError("使用者 ID 不可為空")
-            
-            if not input_dto.strategy_id or not input_dto.strategy_id.strip():
-                raise BacktestValidationError("策略 ID 不可為空")
-            
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             if not input_dto.summary or not isinstance(input_dto.summary, dict):
                 raise BacktestValidationError("回測摘要必須是字典格式")

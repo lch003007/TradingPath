@@ -217,6 +217,15 @@ def api_response_with_logging(result: Any, request: Request) -> JSONResponse:
             "error": None
         }
         
+        # 記錄響應數據大小（用於診斷大響應問題）
+        try:
+            import json
+            response_size = len(json.dumps(response_data, default=str))
+            if response_size > 1024 * 1024:  # 大於 1MB
+                logger.warn(f"Large API response: {response_size / 1024 / 1024:.2f} MB for {request.method} {request.url.path}")
+        except Exception:
+            pass  # 如果序列化失敗，不影響響應
+        
         return JSONResponse(content=response_data, status_code=200)
 
 

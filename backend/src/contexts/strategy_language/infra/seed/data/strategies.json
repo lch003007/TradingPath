@@ -1,30 +1,25 @@
 {
   "data": [
     {
-      "id": "strategy-001",
+      "id": null,
       "name": "簡單移動平均策略",
-      "group_id": "group-001",
-      "root_logic_node_id": "node-001",
+      "group_id": 1,
+      "root_logic_node_id": 1,
       "updated_at": "2024-01-15T10:30:00"
     },
     {
-      "id": "strategy-002",
+      "id": null,
       "name": "相對強弱指標策略",
-      "group_id": "group-001",
-      "root_logic_node_id": "node-002",
+      "group_id": 1,
+      "root_logic_node_id": 2,
       "updated_at": "2024-01-15T11:00:00"
     },
     {
-      "id": "strategy-003",
+      "id": null,
       "name": "MACD 交叉策略",
-      "group_id": "group-002",
-      "root_logic_node_id": "node-003",
+      "group_id": 2,
+      "root_logic_node_id": 3,
       "updated_at": "2024-01-15T12:00:00"
     }
   ]
 }
-
-
-
-
-

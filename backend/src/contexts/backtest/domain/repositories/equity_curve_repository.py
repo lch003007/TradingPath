@@ -36,12 +36,12 @@ class EquityCurveRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_backtest_id(self, backtest_id: str) -> List[EquityCurvePoint]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[EquityCurvePoint]:
         """
         根據回測任務 ID 查詢資金曲線點列表
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             資金曲線點實體列表（按日期排序）
@@ -49,12 +49,12 @@ class EquityCurveRepository(ABC):
         pass
     
     @abstractmethod
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有資金曲線點
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

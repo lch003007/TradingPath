@@ -27,12 +27,12 @@ class SqlStrategyMonitorTaskRepository(BaseRepository[StrategyMonitorTasksSchema
         """初始化 StrategyMonitorTask Repository"""
         super().__init__(StrategyMonitorTasksSchema)
     
-    def find_by_id(self, task_id: str) -> Optional[StrategyMonitorTaskEntity]:
+    def find_by_id(self, task_id: int) -> Optional[StrategyMonitorTaskEntity]:
         """
         根據 ID 查詢策略監督任務
         
         Args:
-            task_id: 任務 ID
+            task_id: 任務 ID（整數）
             
         Returns:
             策略監督任務實體，如果不存在則返回 None
@@ -47,12 +47,12 @@ class SqlStrategyMonitorTaskRepository(BaseRepository[StrategyMonitorTasksSchema
                 logger.db_info(f"Fetch by task_id={task_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_monitor_config_id(self, monitor_config_id: str) -> Optional[StrategyMonitorTaskEntity]:
+    def find_by_monitor_config_id(self, monitor_config_id: int) -> Optional[StrategyMonitorTaskEntity]:
         """
         根據監督設定 ID 查詢策略監督任務
         
         Args:
-            monitor_config_id: 監督設定 ID
+            monitor_config_id: 監督設定 ID（整數）
             
         Returns:
             策略監督任務實體，如果不存在則返回 None
@@ -91,23 +91,35 @@ class SqlStrategyMonitorTaskRepository(BaseRepository[StrategyMonitorTasksSchema
             task: 要儲存的策略監督任務實體
             
         Returns:
-            儲存後的策略監督任務實體
+            儲存後的策略監督任務實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                task_schema = session.query(StrategyMonitorTasksSchema).filter_by(task_id=task.task_id).first()
-                
-                if task_schema:
-                    # 更新現有任務
-                    self._update_schema_from_entity(task_schema, task)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} task_id={task.task_id}")
-                else:
-                    # 新增任務
+                # 如果 task_id 為 0 或 None，表示新實體，需要插入
+                if task.task_id == 0 or task.task_id is None:
                     task_schema = self._entity_to_schema(task)
+                    # 設置 task_id 為 None，讓資料庫自動生成
+                    task_schema.task_id = None
                     session.add(task_schema)
                     session.flush()
+                    # 更新實體的 task_id 為資料庫生成的值
+                    task.task_id = task_schema.task_id
                     logger.db_info(f"Insert success table={self.table_name} task_id={task.task_id}")
+                else:
+                    # 嘗試查詢現有任務
+                    task_schema = session.query(StrategyMonitorTasksSchema).filter_by(task_id=task.task_id).first()
+                    
+                    if task_schema:
+                        # 更新現有任務
+                        self._update_schema_from_entity(task_schema, task)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} task_id={task.task_id}")
+                    else:
+                        # 如果不存在但 task_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        task_schema = self._entity_to_schema(task)
+                        session.add(task_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} task_id={task.task_id}")
                 
                 return task
                 
@@ -115,12 +127,12 @@ class SqlStrategyMonitorTaskRepository(BaseRepository[StrategyMonitorTasksSchema
                 logger.db_error(f"Save failed table={self.table_name} task_id={task.task_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, task_id: str) -> bool:
+    def delete(self, task_id: int) -> bool:
         """
         刪除策略監督任務
         
         Args:
-            task_id: 任務 ID
+            task_id: 任務 ID（整數）
             
         Returns:
             是否成功刪除

@@ -39,14 +39,14 @@ class PositionSnapshotRepository(ABC):
     @abstractmethod
     def find_by_backtest_id_and_date(
         self,
-        backtest_id: str,
+        backtest_id: int,
         date: date
     ) -> List[PositionSnapshot]:
         """
         根據回測任務 ID 和日期查詢持倉快照列表
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             date: 日期
             
         Returns:
@@ -57,14 +57,14 @@ class PositionSnapshotRepository(ABC):
     @abstractmethod
     def find_by_backtest_id_and_symbol(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str
     ) -> List[PositionSnapshot]:
         """
         根據回測任務 ID 和股票代碼查詢持倉快照列表
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -73,12 +73,12 @@ class PositionSnapshotRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_backtest_id(self, backtest_id: str) -> List[PositionSnapshot]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[PositionSnapshot]:
         """
         根據回測任務 ID 查詢所有持倉快照
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             持倉快照實體列表
@@ -86,12 +86,12 @@ class PositionSnapshotRepository(ABC):
         pass
     
     @abstractmethod
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有持倉快照
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             
         Returns:
             True 如果刪除成功，否則為 False

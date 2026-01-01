@@ -3,7 +3,7 @@ position_snapshots.py - PositionSnapshots ORM 模型
 定義持倉快照資料表結構
 """
 
-from sqlalchemy import Column, String, Date, Float, PrimaryKeyConstraint
+from sqlalchemy import Column, String, Integer, Date, Float, PrimaryKeyConstraint
 from src.core.db.connection import Base
 
 
@@ -17,7 +17,7 @@ class PositionSnapshots(Base):
     __tablename__ = "position_snapshots"
     
     # 複合主鍵
-    backtest_id = Column(String, nullable=False, index=True)
+    backtest_id = Column(Integer, nullable=False, index=True)
     symbol = Column(String, nullable=False, index=True)
     date = Column(Date, nullable=False, index=True)
     
@@ -32,5 +32,5 @@ class PositionSnapshots(Base):
     )
     
     def __repr__(self):
-        return f"<PositionSnapshots(backtest_id='{self.backtest_id}', symbol='{self.symbol}', date='{self.date}', quantity={self.quantity})>"
+        return f"<PositionSnapshots(backtest_id={self.backtest_id}, symbol='{self.symbol}', date={self.date}, quantity={self.quantity})>"
 

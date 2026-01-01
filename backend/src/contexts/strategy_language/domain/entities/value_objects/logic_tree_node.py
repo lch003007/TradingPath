@@ -12,47 +12,44 @@ class LogicTreeNode:
     """
     LogicTreeNode 值物件
     
-    邏輯樹節點，childrenIds 以 JSON array 儲存
+    邏輯樹節點，childrenIds 以 JSON array 儲存（存儲 Integer 列表）
     封裝邏輯樹節點的不可變性和驗證邏輯
     """
-    id: str
-    parent_id: Optional[str] = None
-    children_ids: List[str] = field(default_factory=list)
-    condition_id: Optional[str] = None
+    id: int
+    parent_id: Optional[int] = None
+    children_ids: List[int] = field(default_factory=list)
+    condition_id: Optional[int] = None
+    aggregation: str = "AND"  # 子節點聚合方式：AND 或 OR
     
     def __post_init__(self):
         """
         驗證邏輯樹節點資料
         """
-        if not isinstance(self.id, str) or not self.id.strip():
-            raise ValueError("Node id must be a non-empty string")
+        if not isinstance(self.id, int) or self.id <= 0:
+            raise ValueError("Node id must be a positive integer")
         
         if self.parent_id is not None:
-            if not isinstance(self.parent_id, str) or not self.parent_id.strip():
-                raise ValueError("Parent id must be a non-empty string if provided")
+            if not isinstance(self.parent_id, int) or self.parent_id <= 0:
+                raise ValueError("Parent id must be a positive integer if provided")
         
         if not isinstance(self.children_ids, list):
             raise ValueError("Children ids must be a list")
         
-        # 驗證所有 children_ids 都是字串
+        # 驗證所有 children_ids 都是正整數
         for child_id in self.children_ids:
-            if not isinstance(child_id, str) or not child_id.strip():
+            if not isinstance(child_id, int) or child_id <= 0:
                 raise ValueError(f"Invalid child id in children_ids: {child_id}")
         
         if self.condition_id is not None:
-            if not isinstance(self.condition_id, str) or not self.condition_id.strip():
-                raise ValueError("Condition id must be a non-empty string if provided")
-        
-        # 標準化 ID（去除首尾空白）
-        object.__setattr__(self, 'id', self.id.strip())
-        if self.parent_id:
-            object.__setattr__(self, 'parent_id', self.parent_id.strip())
-        if self.condition_id:
-            object.__setattr__(self, 'condition_id', self.condition_id.strip())
-        
-        # 標準化 children_ids
-        normalized_children = [child_id.strip() for child_id in self.children_ids if child_id.strip()]
-        object.__setattr__(self, 'children_ids', normalized_children)
+            if not isinstance(self.condition_id, int) or self.condition_id <= 0:
+                raise ValueError("Condition id must be a positive integer if provided")
+
+        if self.aggregation is None:
+            object.__setattr__(self, "aggregation", "AND")
+        agg = self.aggregation.upper()
+        if agg not in ("AND", "OR"):
+            raise ValueError("Aggregation must be 'AND' or 'OR'")
+        object.__setattr__(self, "aggregation", agg)
     
     def is_root(self) -> bool:
         """
@@ -101,13 +98,14 @@ class LogicTreeNode:
     
     def __str__(self) -> str:
         """字串表示"""
-        return f"LogicTreeNode(id='{self.id}', parent_id={self.parent_id}, children_count={len(self.children_ids)})"
+        return f"LogicTreeNode(id={self.id}, parent_id={self.parent_id}, children_count={len(self.children_ids)})"
     
     def __repr__(self) -> str:
         """詳細字串表示"""
         return (
-            f"LogicTreeNode(id='{self.id}', parent_id={self.parent_id}, "
-            f"children_ids={self.children_ids}, condition_id={self.condition_id})"
+            f"LogicTreeNode(id={self.id}, parent_id={self.parent_id}, "
+            f"children_ids={self.children_ids}, condition_id={self.condition_id}, "
+            f"aggregation='{self.aggregation}')"
         )
 
 

@@ -55,9 +55,7 @@ class SaveBacktestResultUseCase:
         logger.info(f"SaveBacktestResultUseCase.execute - 開始儲存回測結果 backtest_id={input_dto.backtest_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             if not (0.0 <= input_dto.win_rate <= 1.0):
                 raise BacktestValidationError("勝率必須在 0.0 到 1.0 之間")
@@ -71,7 +69,10 @@ class SaveBacktestResultUseCase:
                     backtest_id=input_dto.backtest_id,
                     win_rate=input_dto.win_rate,
                     max_drawdown=input_dto.max_drawdown,
-                    total_return=input_dto.total_return
+                    total_return=input_dto.total_return,
+                    annualized_return=input_dto.annualized_return,
+                    max_single_gain=input_dto.max_single_gain,
+                    max_single_loss=input_dto.max_single_loss,
                 )
                 logger.info(f"SaveBacktestResultUseCase.execute - 已建立 BacktestResult entity backtest_id={backtest_result.backtest_id}")
             except BacktestResultError as e:

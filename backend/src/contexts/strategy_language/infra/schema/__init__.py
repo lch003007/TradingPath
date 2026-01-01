@@ -5,14 +5,16 @@ StrategyLanguage Infrastructure Schema
 
 from .strategies import Strategies
 from .strategy_groups import StrategyGroups
-from .logic_tree_nodes import LogicTreeNodes
-from .strategy_conditions import StrategyConditions
+from .strategy_group_members import StrategyGroupMembers
+from .conditions_v2 import Conditions
+from .condition_groups import ConditionGroups
 
 __all__ = [
     "Strategies",
     "StrategyGroups",
-    "LogicTreeNodes",
-    "StrategyConditions",
+    "StrategyGroupMembers",
+    "Conditions",
+    "ConditionGroups",
 ]
 
 

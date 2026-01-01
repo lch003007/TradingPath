@@ -22,16 +22,16 @@ class BatchPushAlertNotificationInputDTO(BaseModel):
             "example": {
                 "notifications": [
                     {
-                        "monitor_config_id": "monitor-config-001",
-                        "strategy_id": "strategy-001",
+                        "monitor_config_id": 1,
+                        "strategy_id": 1,
                         "symbol": "AAPL",
                         "signal_type": "BUY",
                         "message": "價格突破阻力位",
                         "price": 150.50
                     },
                     {
-                        "monitor_config_id": "monitor-config-001",
-                        "strategy_id": "strategy-001",
+                        "monitor_config_id": 1,
+                        "strategy_id": 1,
                         "symbol": "MSFT",
                         "signal_type": "SELL",
                         "message": "價格跌破支撐位",

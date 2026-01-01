@@ -89,20 +89,13 @@ def get_stock_pool_service() -> Optional[StockPoolService]:
 def get_strategy_evaluation_service() -> Optional[StrategyEvaluationService]:
     """
     取得 StrategyEvaluation Service 依賴
-    
-    注意：實際實作時需要在 Infrastructure 層提供適配器
-    目前返回 None，表示不使用策略評估服務
     """
-    return None
+    from src.contexts.alert.infra.adapters.strategy_evaluation_adapter import AlertStrategyEvaluationAdapter
+    return AlertStrategyEvaluationAdapter()
 
 
 def get_notification_service() -> Optional[NotificationService]:
-    """
-    取得 Notification Service 依賴
-    
-    注意：實際實作時需要在 Infrastructure 層提供適配器
-    目前返回 None，表示不使用通知服務
-    """
+    # 尚未實作實際通知，暫返回 None
     return None
 
 
@@ -217,11 +210,11 @@ def get_evaluate_buy_signal_use_case(
     if strategy_evaluation_service is None:
         # 建立一個會拋出 NotImplementedError 的服務實例
         class DummyStrategyEvaluationService(StrategyEvaluationService):
-            def evaluate_buy_signal(self, strategy_id: str, symbol: str):
+            def evaluate_buy_signal(self, strategy_id: int, symbol: str):
                 raise NotImplementedError(
                     "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
                 )
-            def evaluate_sell_signal(self, strategy_id: str, symbol: str):
+            def evaluate_sell_signal(self, strategy_id: int, symbol: str):
                 raise NotImplementedError(
                     "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
                 )
@@ -243,11 +236,11 @@ def get_evaluate_sell_signal_use_case(
     if strategy_evaluation_service is None:
         # 建立一個會拋出 NotImplementedError 的服務實例
         class DummyStrategyEvaluationService(StrategyEvaluationService):
-            def evaluate_buy_signal(self, strategy_id: str, symbol: str):
+            def evaluate_buy_signal(self, strategy_id: int, symbol: str):
                 raise NotImplementedError(
                     "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
                 )
-            def evaluate_sell_signal(self, strategy_id: str, symbol: str):
+            def evaluate_sell_signal(self, strategy_id: int, symbol: str):
                 raise NotImplementedError(
                     "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
                 )
@@ -271,28 +264,6 @@ def get_execute_strategy_monitoring_cycle_use_case(
     注意：StrategyEvaluationService 和 MarketDataService 必須提供，請在 Infrastructure 層實作適配器
     如果為 None，會在 Use Case 執行時拋出錯誤
     """
-    if strategy_evaluation_service is None:
-        # 建立一個會拋出 NotImplementedError 的服務實例
-        class DummyStrategyEvaluationService(StrategyEvaluationService):
-            def evaluate_buy_signal(self, strategy_id: str, symbol: str):
-                raise NotImplementedError(
-                    "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
-                )
-            def evaluate_sell_signal(self, strategy_id: str, symbol: str):
-                raise NotImplementedError(
-                    "StrategyEvaluationService 必須提供，請在 Infrastructure 層實作適配器"
-                )
-        strategy_evaluation_service = DummyStrategyEvaluationService()
-    
-    if market_data_service is None:
-        # 建立一個會拋出 NotImplementedError 的服務實例
-        class DummyMarketDataService(MarketDataService):
-            def get_current_price(self, symbol: str) -> float:
-                raise NotImplementedError(
-                    "MarketDataService 必須提供，請在 Infrastructure 層實作適配器"
-                )
-        market_data_service = DummyMarketDataService()
-    
     return ExecuteStrategyMonitoringCycleUseCase(
         strategy_monitor_task_repository=strategy_monitor_task_repository,
         monitor_config_repository=monitor_config_repository,
@@ -311,7 +282,7 @@ def get_execute_strategy_monitoring_cycle_use_case(
     responses=combine_responses(
         success_response(
             {
-                "monitor_config_id": "monitor-config-abc-123",
+                "monitor_config_id": 1,
                 "success": True
             },
             "建立成功"
@@ -335,10 +306,10 @@ async def create_monitor_config(
     為指定使用者和策略建立新的監督設定。監督設定用於定期執行策略評估並產生警報。
     
     建立時需要提供：
-    - **user_id**: 使用者 ID（必填，例如 "user-001"）
-    - **strategy_id**: 策略 ID（必填，例如 "strategy-001"）
+    - **user_id**: 使用者 ID（必填，例如 1）
+    - **strategy_id**: 策略 ID（必填，例如 1）
     - **symbols**: 股票代碼列表（可選，例如 ["AAPL", "MSFT"]）
-    - **stock_pool_id**: 股票池 ID（可選，例如 "pool-001"）
+    - **stock_pool_id**: 股票池 ID（可選，例如 1）
     - **execution_frequency**: 執行頻率（必填，Cron 表達式，例如 "0 * * * *"）
     
     注意：symbols 與 stock_pool_id 至少其一必須提供。如果提供 stock_pool_id，系統會自動 snapshot 股票池的 symbols。
@@ -367,9 +338,9 @@ async def create_monitor_config(
         success_response(
             {
                 "config": {
-                    "monitor_config_id": "monitor-config-abc-123",
-                    "user_id": "user-001",
-                    "strategy_id": "strategy-001",
+                    "monitor_config_id": 1,
+                    "user_id": 1,
+                    "strategy_id": 1,
                     "symbols": ["AAPL", "MSFT"],
                     "stock_pool_id": None,
                     "snapshot_stock_pool_symbols": [],
@@ -386,7 +357,7 @@ async def create_monitor_config(
 @handle_api_errors
 async def get_monitor_config(
     request: Request,
-    monitor_config_id: str = Query(..., description="監督設定 ID", example="monitor-config-abc-123"),
+    monitor_config_id: int = Query(..., description="監督設定 ID", example=1),
     use_case: GetMonitorConfigUseCase = Depends(get_get_monitor_config_use_case)
 ):
     """
@@ -395,7 +366,7 @@ async def get_monitor_config(
     根據監督設定 ID 取得監督設定的詳細資訊，包括使用者 ID、策略 ID、監督的股票列表、執行頻率等。
     
     查詢參數：
-    - **monitor_config_id**: 監督設定 ID（必填，例如 "monitor-config-abc-123"）
+    - **monitor_config_id**: 監督設定 ID（必填，例如 1）
     
     監督設定資訊包括：
     - **monitor_config_id**: 監督設定 ID
@@ -453,7 +424,7 @@ async def update_monitor_config(
     更新現有監督設定的 symbols、stock_pool_id 或執行頻率。可以單獨更新其中一項或多項。
     
     更新時需要提供：
-    - **monitor_config_id**: 監督設定 ID（必填，例如 "monitor-config-abc-123"）
+    - **monitor_config_id**: 監督設定 ID（必填，例如 1）
     - **symbols**: 股票代碼列表（可選，例如 ["GOOGL", "AMZN"]）
     - **stock_pool_id**: 股票池 ID（可選，例如 "pool-002"）
     - **execution_frequency**: 執行頻率（可選，Cron 表達式，例如 "0 0 * * *"）
@@ -506,7 +477,7 @@ async def execute_strategy_monitoring_cycle(
     產生警報並寫入日誌，最後批次推送通知。
     
     執行時需要提供：
-    - **task_id**: 任務 ID（必填，例如 "task-abc-123"）
+    - **task_id**: 任務 ID（必填，例如 1）
     
     執行流程：
     1. 依 task_id 取得 StrategyMonitorTask
@@ -537,7 +508,7 @@ async def execute_strategy_monitoring_cycle(
         success_response(
             {
                 "signal": {
-                    "strategy_id": "strategy-001",
+                    "strategy_id": 1,
                     "symbol": "AAPL",
                     "signal_type": "BUY",
                     "timestamp": "2024-01-15T10:30:00"
@@ -570,7 +541,7 @@ async def evaluate_buy_signal(
     填入技術指標和 derived fields，執行運算並判斷是否產生 BUY 訊號。
     
     評估時需要提供：
-    - **strategy_id**: 策略 ID（必填，例如 "strategy-001"）
+    - **strategy_id**: 策略 ID（必填，例如 1）
     - **symbol**: 股票代碼（必填，例如 "AAPL"）
     
     評估流程：
@@ -600,7 +571,7 @@ async def evaluate_buy_signal(
         success_response(
             {
                 "signal": {
-                    "strategy_id": "strategy-001",
+                    "strategy_id": 1,
                     "symbol": "AAPL",
                     "signal_type": "SELL",
                     "timestamp": "2024-01-15T10:30:00"
@@ -633,7 +604,7 @@ async def evaluate_sell_signal(
     填入技術指標和 derived fields，執行運算並判斷是否產生 SELL 訊號。
     
     評估時需要提供：
-    - **strategy_id**: 策略 ID（必填，例如 "strategy-001"）
+    - **strategy_id**: 策略 ID（必填，例如 1）
     - **symbol**: 股票代碼（必填，例如 "AAPL"）
     
     評估流程：
@@ -686,8 +657,8 @@ async def write_alert_log(
     
     寫入時需要提供：
     - **alert_id**: 警報 ID（可選，如果不提供則由系統生成）
-    - **monitor_config_id**: 監督設定 ID（必填，例如 "monitor-config-abc-123"）
-    - **strategy_id**: 策略 ID（必填，例如 "strategy-001"）
+    - **monitor_config_id**: 監督設定 ID（必填，例如 1）
+    - **strategy_id**: 策略 ID（必填，例如 1）
     - **symbol**: 股票代碼（必填，例如 "AAPL"）
     - **signal_type**: 訊號類型（必填，"BUY" 或 "SELL"）
     - **timestamp**: 時間戳（必填，例如 "2024-01-15T10:30:00"）
@@ -740,8 +711,8 @@ async def push_alert_notification(
     推送單筆警報通知給使用者。通知包含策略訊號、股票代碼、價格等資訊。
     
     推送時需要提供：
-    - **monitor_config_id**: 監督設定 ID（必填，例如 "monitor-config-abc-123"）
-    - **strategy_id**: 策略 ID（必填，例如 "strategy-001"）
+    - **monitor_config_id**: 監督設定 ID（必填，例如 1）
+    - **strategy_id**: 策略 ID（必填，例如 1）
     - **symbol**: 股票代碼（必填，例如 "AAPL"）
     - **signal_type**: 訊號類型（必填，"BUY" 或 "SELL"）
     - **message**: 通知訊息（必填，例如 "價格突破阻力位"）

@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": null,
+      "user_id": 1,
+      "name": "保守 10 萬",
+      "initial_capital": 100000,
+      "created_at": "2025-01-01T10:00:00",
+      "updated_at": "2025-01-01T10:00:00",
+      "deleted_at": null
+    },
+    {
+      "id": null,
+      "user_id": 1,
+      "name": "激進 100 萬",
+      "initial_capital": 1000000,
+      "created_at": "2025-01-02T09:30:00",
+      "updated_at": "2025-01-02T09:30:00",
+      "deleted_at": null
+    },
+    {
+      "id": null,
+      "user_id": 2,
+      "name": "測試 50 萬",
+      "initial_capital": 500000,
+      "created_at": "2025-01-03T08:00:00",
+      "updated_at": "2025-01-03T08:00:00",
+      "deleted_at": null
+    }
+  ]
+}
+

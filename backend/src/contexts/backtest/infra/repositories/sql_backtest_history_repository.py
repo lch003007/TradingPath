@@ -36,25 +36,37 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
             backtest_history: 要儲存的回測歷史紀錄實體
             
         Returns:
-            儲存後的回測歷史紀錄實體
+            儲存後的回測歷史紀錄實體（包含自動生成的 backtest_record_id）
         """
         with get_session() as session:
             try:
-                history_schema = session.query(BacktestHistorySchema).filter_by(
-                    backtest_record_id=backtest_history.backtest_record_id
-                ).first()
-                
-                if history_schema:
-                    # 更新現有紀錄
-                    self._update_schema_from_entity(history_schema, backtest_history)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} backtest_record_id={backtest_history.backtest_record_id}")
-                else:
-                    # 新增紀錄
+                # 如果 backtest_record_id 為 0 或 None，表示新實體，需要插入
+                if backtest_history.backtest_record_id == 0 or backtest_history.backtest_record_id is None:
                     history_schema = self._entity_to_schema(backtest_history)
+                    # 設置 backtest_record_id 為 None，讓資料庫自動生成
+                    history_schema.backtest_record_id = None
                     session.add(history_schema)
                     session.flush()
+                    # 更新實體的 backtest_record_id 為資料庫生成的值
+                    backtest_history.backtest_record_id = history_schema.backtest_record_id
                     logger.db_info(f"Insert success table={self.table_name} backtest_record_id={backtest_history.backtest_record_id}")
+                else:
+                    # 嘗試查詢現有紀錄
+                    history_schema = session.query(BacktestHistorySchema).filter_by(
+                        backtest_record_id=backtest_history.backtest_record_id
+                    ).first()
+                    
+                    if history_schema:
+                        # 更新現有紀錄
+                        self._update_schema_from_entity(history_schema, backtest_history)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} backtest_record_id={backtest_history.backtest_record_id}")
+                    else:
+                        # 如果不存在但 backtest_record_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        history_schema = self._entity_to_schema(backtest_history)
+                        session.add(history_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} backtest_record_id={backtest_history.backtest_record_id}")
                 
                 return backtest_history
                 
@@ -62,7 +74,7 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
                 logger.db_error(f"Save failed table={self.table_name} backtest_record_id={backtest_history.backtest_record_id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, backtest_record_id: str) -> Optional[BacktestHistoryEntity]:
+    def find_by_id(self, backtest_record_id: int) -> Optional[BacktestHistoryEntity]:
         """
         根據 ID 查詢回測歷史紀錄
         
@@ -84,7 +96,7 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
                 logger.db_info(f"Fetch by backtest_record_id={backtest_record_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_user_id(self, user_id: str) -> List[BacktestHistoryEntity]:
+    def find_by_user_id(self, user_id: int) -> List[BacktestHistoryEntity]:
         """
         根據使用者 ID 查詢回測歷史紀錄列表
         
@@ -103,7 +115,7 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
             logger.db_info(f"Query by user_id={user_id} table={self.table_name} count={len(histories)}")
             return histories
     
-    def find_by_strategy_id(self, strategy_id: str) -> List[BacktestHistoryEntity]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[BacktestHistoryEntity]:
         """
         根據策略 ID 查詢回測歷史紀錄列表
         
@@ -122,7 +134,7 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
             logger.db_info(f"Query by strategy_id={strategy_id} table={self.table_name} count={len(histories)}")
             return histories
     
-    def find_by_backtest_id(self, backtest_id: str) -> Optional[BacktestHistoryEntity]:
+    def find_by_backtest_id(self, backtest_id: int) -> Optional[BacktestHistoryEntity]:
         """
         根據回測任務 ID 查詢回測歷史紀錄
         
@@ -144,7 +156,7 @@ class SqlBacktestHistoryRepository(BaseRepository[BacktestHistorySchema], Backte
                 logger.db_info(f"Fetch by backtest_id={backtest_id} table={self.table_name} result=not_found")
                 return None
     
-    def delete(self, backtest_record_id: str) -> bool:
+    def delete(self, backtest_record_id: int) -> bool:
         """
         刪除回測歷史紀錄
         

@@ -18,16 +18,16 @@ class UpdateUserStockPoolInputDTO(BaseModel):
     - name: 股票池名稱
     - symbols: 股票代碼列表
     """
-    pool_id: str = Field(..., description="股票池 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    pool_id: int = Field(..., description="股票池 ID")
+    user_id: int = Field(..., description="使用者 ID")
     name: str = Field(..., description="股票池名稱")
     symbols: List[str] = Field(..., description="股票代碼列表")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "pool_id": "user-pool-001",
-                "user_id": "user-001",
+                "pool_id": 1,
+                "user_id": 1,
                 "name": "更新後的股票池名稱",
                 "symbols": ["AAPL", "MSFT", "GOOGL", "AMZN"]
             }

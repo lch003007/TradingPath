@@ -28,14 +28,14 @@ class EquityCurvePoint:
     - 查詢資金曲線時
     - 計算最大回撤時
     """
-    backtest_id: str
+    backtest_id: int
     date: date
     equity: float
     drawdown: float
     
     @staticmethod
     def create(
-        backtest_id: str,
+        backtest_id: int,
         date: date,
         equity: float,
         drawdown: float = 0.0
@@ -44,7 +44,7 @@ class EquityCurvePoint:
         建立新的資金曲線點實體
         
         Args:
-            backtest_id: 回測任務 ID
+            backtest_id: 回測任務 ID（整數）
             date: 日期
             equity: 資金總額（現金 + 全部持倉市值，必須 >= 0）
             drawdown: 回撤金額（預設為 0.0，必須 >= 0）
@@ -56,8 +56,8 @@ class EquityCurvePoint:
             EquityCurvePointError: 資金曲線點資料不合法
         """
         # 驗證回測任務 ID
-        if not backtest_id or not backtest_id.strip():
-            raise EquityCurvePointError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise EquityCurvePointError("Backtest ID must be a positive integer")
         
         # 驗證資金總額
         if equity < 0:
@@ -68,7 +68,7 @@ class EquityCurvePoint:
             raise EquityCurvePointError(f"Drawdown must be greater than or equal to 0, got {drawdown}")
         
         return EquityCurvePoint(
-            backtest_id=backtest_id.strip(),
+            backtest_id=backtest_id,
             date=date,
             equity=equity,
             drawdown=drawdown

@@ -13,12 +13,12 @@ class ExecuteStrategyMonitoringCycleInputDTO(BaseModel):
     包含：
     - task_id: 任務 ID
     """
-    task_id: str = Field(..., description="任務 ID")
+    task_id: int = Field(..., description="任務 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "task_id": "task-001"
+                "task_id": 1
             }
         }
 

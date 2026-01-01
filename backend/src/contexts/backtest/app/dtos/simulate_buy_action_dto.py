@@ -15,7 +15,7 @@ class SimulateBuyActionInputDTO(BaseModel):
     - backtest_id: 回測任務 ID
     - order: 下單請求值物件
     """
-    backtest_id: str = Field(..., description="回測任務 ID")
+    backtest_id: int = Field(..., gt=0, description="回測任務 ID（整數）")
     order: OrderRequest = Field(..., description="下單請求值物件")
     
     class Config:

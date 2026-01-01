@@ -19,7 +19,7 @@ class DatabaseConfig(BaseSettings):
     port: int = Field(default=5432, env="DB_PORT")
     user: str = Field(default="postgres", env="DB_USER")
     password: str = Field(default="postgres", env="DB_PASSWORD")
-    name: str = Field(default="base_project", env="DB_NAME")
+    name: str = Field(default="trading_path", env="DB_NAME")
     
     # 連線池設定
     pool_size: int = Field(default=10, env="DB_POOL_SIZE")

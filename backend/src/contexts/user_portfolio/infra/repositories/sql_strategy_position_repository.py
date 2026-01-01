@@ -27,12 +27,12 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
         """初始化 StrategyPosition Repository"""
         super().__init__(StrategyPositionsSchema)
     
-    def find_by_id(self, position_id: str) -> Optional[StrategyPositionEntity]:
+    def find_by_id(self, position_id: int) -> Optional[StrategyPositionEntity]:
         """
         根據持倉 ID 查詢策略持倉
         
         Args:
-            position_id: 持倉 ID
+            position_id: 持倉 ID（整數）
             
         Returns:
             策略持倉實體，如果不存在則返回 None
@@ -49,14 +49,14 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
     
     def find_by_strategy_and_symbol(
         self,
-        strategy_id: str,
+        strategy_id: int,
         symbol: str
     ) -> Optional[StrategyPositionEntity]:
         """
         根據策略 ID 和股票代碼查詢策略持倉
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             symbol: 股票代碼
             
         Returns:
@@ -75,12 +75,12 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
                 logger.db_info(f"Fetch by strategy_id={strategy_id} symbol={symbol} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_strategy_id(self, strategy_id: str) -> List[StrategyPositionEntity]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[StrategyPositionEntity]:
         """
         根據策略 ID 查詢所有持倉
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -92,12 +92,12 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
             logger.db_info(f"Query by strategy_id={strategy_id} table={self.table_name} count={len(positions)}")
             return positions
     
-    def find_by_user_id(self, user_id: str) -> List[StrategyPositionEntity]:
+    def find_by_user_id(self, user_id: int) -> List[StrategyPositionEntity]:
         """
         根據使用者 ID 查詢所有持倉
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -111,15 +111,15 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
     
     def find_by_user_and_strategy(
         self,
-        user_id: str,
-        strategy_id: str
+        user_id: int,
+        strategy_id: int
     ) -> List[StrategyPositionEntity]:
         """
         根據使用者 ID 和策略 ID 查詢所有持倉
         
         Args:
-            user_id: 使用者 ID
-            strategy_id: 策略 ID
+            user_id: 使用者 ID（整數）
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略持倉實體列表
@@ -156,23 +156,35 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
             position: 要儲存的策略持倉實體
             
         Returns:
-            儲存後的策略持倉實體
+            儲存後的策略持倉實體（包含自動生成的 position_id）
         """
         with get_session() as session:
             try:
-                position_schema = session.query(StrategyPositionsSchema).filter_by(position_id=position.position_id).first()
-                
-                if position_schema:
-                    # 更新現有持倉
-                    self._update_schema_from_entity(position_schema, position)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} position_id={position.position_id}")
-                else:
-                    # 新增持倉
+                # 如果 position_id 為 0 或 None，表示新實體，需要插入
+                if position.position_id == 0 or position.position_id is None:
                     position_schema = self._entity_to_schema(position)
+                    # 設置 position_id 為 None，讓資料庫自動生成
+                    position_schema.position_id = None
                     session.add(position_schema)
                     session.flush()
+                    # 更新實體的 position_id 為資料庫生成的值
+                    position.position_id = position_schema.position_id
                     logger.db_info(f"Insert success table={self.table_name} position_id={position.position_id}")
+                else:
+                    # 嘗試查詢現有持倉
+                    position_schema = session.query(StrategyPositionsSchema).filter_by(position_id=position.position_id).first()
+                    
+                    if position_schema:
+                        # 更新現有持倉
+                        self._update_schema_from_entity(position_schema, position)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} position_id={position.position_id}")
+                    else:
+                        # 如果不存在但 position_id 不為 0，則插入（可能是在其他 session 中創建的）
+                        position_schema = self._entity_to_schema(position)
+                        session.add(position_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} position_id={position.position_id}")
                 
                 return position
                 
@@ -180,12 +192,12 @@ class SqlStrategyPositionRepository(BaseRepository[StrategyPositionsSchema], Str
                 logger.db_error(f"Save failed table={self.table_name} position_id={position.position_id} error={type(e).__name__}")
                 raise
     
-    def delete(self, position_id: str) -> bool:
+    def delete(self, position_id: int) -> bool:
         """
         刪除策略持倉
         
         Args:
-            position_id: 持倉 ID
+            position_id: 持倉 ID（整數）
             
         Returns:
             是否成功刪除

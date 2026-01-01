@@ -40,3 +40,4 @@ langchain==0.1.0
 langchain-openai==0.0.2
 openai==1.6.1
 tiktoken==0.5.2
+tiingo==0.14.0

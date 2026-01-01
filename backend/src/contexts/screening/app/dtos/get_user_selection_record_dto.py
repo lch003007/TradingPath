@@ -14,8 +14,8 @@ class StockSelectionRecordDTO(BaseModel):
     
     用於返回選股記錄的資料結構
     """
-    selection_id: str = Field(..., description="選股結果 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    selection_id: int = Field(..., description="選股結果 ID")
+    user_id: int = Field(..., description="使用者 ID")
     type: str = Field(..., description="選股結果類型")
     symbols: List[str] = Field(..., description="股票代碼列表")
     generated_at: datetime = Field(..., description="生成時間")
@@ -23,8 +23,8 @@ class StockSelectionRecordDTO(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "selection_id": "selection-001",
-                "user_id": "user-001",
+                "selection_id": 1,
+                "user_id": 1,
                 "type": "QUICK",
                 "symbols": ["AAPL", "MSFT", "GOOGL"],
                 "generated_at": "2024-01-15T10:30:00"
@@ -38,12 +38,12 @@ class GetUserSelectionRecordInputDTO(BaseModel):
     
     用於接收取得使用者選股記錄的請求參數
     """
-    selection_id: str = Field(..., description="選股結果 ID")
+    selection_id: int = Field(..., description="選股結果 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "selection_id": "selection-001"
+                "selection_id": 1
             }
         }
 
@@ -60,8 +60,8 @@ class GetUserSelectionRecordOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "record": {
-                    "selection_id": "selection-001",
-                    "user_id": "user-001",
+                    "selection_id": 1,
+                    "user_id": 1,
                     "type": "QUICK",
                     "symbols": ["AAPL", "MSFT", "GOOGL"],
                     "generated_at": "2024-01-15T10:30:00"

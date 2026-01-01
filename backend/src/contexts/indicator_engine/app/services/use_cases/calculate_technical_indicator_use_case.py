@@ -92,20 +92,20 @@ class CalculateTechnicalIndicatorUseCase:
             indicator_name_upper = indicator_name.upper()
             
             if indicator_name_upper == "SMA":
-                # 簡單移動平均線
-                period = int(parameters.get("period", 20))
+                # 簡單移動平均線（使用 K 線數量計算，不是天數）
+                period = int(parameters.get("period", 20))  # period 表示 K 線筆數
                 if len(kline_data) < period:
                     raise IndicatorCalculationError(
                         f"計算 SMA 需要至少 {period} 筆 K 線資料，但只有 {len(kline_data)} 筆"
                     )
                 
-                # 取最近 period 筆的收盤價
+                # 取最近 period 筆 K 線的收盤價（使用 K 線數量，不是天數）
                 closes = [kline.close for kline in kline_data[-period:]]
                 return sum(closes) / len(closes)
             
             elif indicator_name_upper == "EMA":
-                # 指數移動平均線
-                period = int(parameters.get("period", 20))
+                # 指數移動平均線（使用 K 線數量計算，不是天數）
+                period = int(parameters.get("period", 20))  # period 表示 K 線筆數
                 alpha = parameters.get("alpha", 2.0 / (period + 1))
                 
                 if len(kline_data) < period:
@@ -113,7 +113,7 @@ class CalculateTechnicalIndicatorUseCase:
                         f"計算 EMA 需要至少 {period} 筆 K 線資料，但只有 {len(kline_data)} 筆"
                     )
                 
-                # 簡化版 EMA 計算（使用最近 period 筆資料）
+                # 簡化版 EMA 計算（使用最近 period 筆 K 線資料，不是天數）
                 closes = [kline.close for kline in kline_data[-period:]]
                 ema = closes[0]
                 for close in closes[1:]:
@@ -121,33 +121,55 @@ class CalculateTechnicalIndicatorUseCase:
                 return ema
             
             elif indicator_name_upper == "RSI":
-                # 相對強弱指標
-                period = int(parameters.get("period", 14))
+                # 相對強弱指標（使用 RMA/Wilder's Smoothing）
+                period = int(parameters.get("period", 14))  # period 表示 K 線筆數
                 if len(kline_data) < period + 1:
                     raise IndicatorCalculationError(
                         f"計算 RSI 需要至少 {period + 1} 筆 K 線資料，但只有 {len(kline_data)} 筆"
                     )
                 
-                # 計算價格變化
+                # 計算價格變化（需要 period + 1 筆資料）
                 closes = [kline.close for kline in kline_data[-period-1:]]
-                gains = []
-                losses = []
+                changes = []
                 for i in range(1, len(closes)):
                     change = closes[i] - closes[i-1]
+                    changes.append(change)
+                
+                # 計算初始平均收益和平均損失（使用前 period 個變化值的簡單平均）
+                initial_gains = []
+                initial_losses = []
+                for change in changes[:period]:
                     if change > 0:
-                        gains.append(change)
-                        losses.append(0)
+                        initial_gains.append(change)
+                        initial_losses.append(0.0)
                     else:
-                        gains.append(0)
-                        losses.append(abs(change))
+                        initial_gains.append(0.0)
+                        initial_losses.append(abs(change))
                 
-                avg_gain = sum(gains) / len(gains) if gains else 0
-                avg_loss = sum(losses) / len(losses) if losses else 0
+                # 第一個 RMA 值 = 簡單平均
+                rma_gain = sum(initial_gains) / period
+                rma_loss = sum(initial_losses) / period
                 
-                if avg_loss == 0:
+                # 使用 RMA 方法平滑後續的收益和損失
+                # RMA formula: RMA = ((period - 1) * previous_RMA + current_value) / period
+                for i in range(period, len(changes)):
+                    current_change = changes[i]
+                    if current_change > 0:
+                        current_gain = current_change
+                        current_loss = 0.0
+                    else:
+                        current_gain = 0.0
+                        current_loss = abs(current_change)
+                    
+                    # 更新 RMA
+                    rma_gain = ((period - 1) * rma_gain + current_gain) / period
+                    rma_loss = ((period - 1) * rma_loss + current_loss) / period
+                
+                # 計算 RSI
+                if rma_loss == 0:
                     return 100.0
                 
-                rs = avg_gain / avg_loss
+                rs = rma_gain / rma_loss
                 rsi = 100 - (100 / (1 + rs))
                 return rsi
             
@@ -202,26 +224,29 @@ class CalculateTechnicalIndicatorUseCase:
                 return CalculateTechnicalIndicatorOutputDTO(value=cached_indicator.value)
             
             # 4. 取得 K 線資料（需要取得足夠的歷史資料用於計算）
-            # 根據指標類型決定需要多少筆資料
+            # 注意：指標計算使用 K 線數量（筆數），而非天數。例如 SMA60 使用最近 60 根 K 線，
+            # 如果期間有假日（沒有 K 線資料），則自動跳過，只計算實際存在的 K 線資料。
             indicator_name_upper = input_dto.indicator_name.upper()
-            period = int(input_dto.parameters.get("period", 20))
+            period = int(input_dto.parameters.get("period", 20))  # period 表示需要的 K 線筆數，不是天數
             
-            # 取得足夠的歷史資料（至少 period + 10 筆，以確保有足夠資料）
-            required_count = period + 10
-            # 使用 find_latest_by_symbol 取得最近的資料，然後反轉順序
-            # 或者使用 find_by_symbol 取得指定日期之前的資料
+            # 取得目標日期之前的所有 K 線資料（不限制數量，確保能取得足夠的歷史資料）
+            # 注意：find_by_symbol 只返回實際存在的 K 線資料（假日等會自動跳過）
+            # 然後取最後 period 筆 K 線資料用於計算（因為資料按日期升序排列）
             klines = self.kline_repository.find_by_symbol(
                 symbol=input_dto.symbol,
                 start_date=None,  # 從最早開始
-                end_date=input_dto.date,
-                limit=required_count
+                end_date=input_dto.date,  # 到目標日期為止
+                limit=None  # 不限制數量，取得所有歷史 K 線資料
             )
             
-            # 確保資料按日期升序排列（find_by_symbol 已經按日期升序排列）
+            # 檢查是否有足夠的 K 線資料（使用 K 線筆數檢查，不是天數）
             if not klines or len(klines) < period:
                 raise IndicatorCalculationError(
-                    f"無法取得足夠的 K 線資料來計算指標，需要至少 {period} 筆，但只有 {len(klines) if klines else 0} 筆"
+                    f"無法取得足夠的 K 線資料來計算指標，需要至少 {period} 筆 K 線，但只有 {len(klines) if klines else 0} 筆"
                 )
+            
+            # 取最後 period 筆 K 線資料（使用 K 線數量，不是天數）
+            klines = klines[-period:]
             
             # 5. 計算技術指標
             indicator_value = self._calculate_indicator(

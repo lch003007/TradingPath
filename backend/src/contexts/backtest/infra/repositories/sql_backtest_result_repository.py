@@ -61,7 +61,7 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
                 logger.db_error(f"Save failed table={self.table_name} backtest_id={backtest_result.backtest_id} error={type(e).__name__}")
                 raise
     
-    def find_by_backtest_id(self, backtest_id: str) -> Optional[BacktestResultEntity]:
+    def find_by_backtest_id(self, backtest_id: int) -> Optional[BacktestResultEntity]:
         """
         根據回測任務 ID 查詢回測結果
         
@@ -81,7 +81,7 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
                 logger.db_info(f"Fetch by backtest_id={backtest_id} table={self.table_name} result=not_found")
                 return None
     
-    def delete(self, backtest_id: str) -> bool:
+    def delete(self, backtest_id: int) -> bool:
         """
         刪除回測結果
         
@@ -107,6 +107,37 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
             except Exception as e:
                 logger.db_error(f"Delete failed table={self.table_name} backtest_id={backtest_id} error={type(e).__name__}")
                 raise
+
+    def find_by_filters(
+        self,
+        min_win_rate: float = None,
+        max_max_drawdown: float = None,
+        min_total_return: float = None,
+        min_annualized_return: float = None,
+        min_max_single_gain: float = None,
+        max_max_single_loss: float = None,
+    ) -> list:
+        """
+        依多條件篩選回測結果
+        """
+        with get_session() as session:
+            query = session.query(BacktestResultsSchema)
+            if min_win_rate is not None:
+                query = query.filter(BacktestResultsSchema.win_rate >= min_win_rate)
+            if max_max_drawdown is not None:
+                query = query.filter(BacktestResultsSchema.max_drawdown <= max_max_drawdown)
+            if min_total_return is not None:
+                query = query.filter(BacktestResultsSchema.total_return >= min_total_return)
+            if min_annualized_return is not None:
+                query = query.filter(BacktestResultsSchema.annualized_return >= min_annualized_return)
+            if min_max_single_gain is not None:
+                query = query.filter(BacktestResultsSchema.max_single_gain >= min_max_single_gain)
+            if max_max_single_loss is not None:
+                query = query.filter(BacktestResultsSchema.max_single_loss <= max_max_single_loss)
+            
+            results = query.all()
+            logger.db_info(f"Query backtest_results with filters count={len(results)}")
+            return [self._schema_to_entity(r) for r in results]
     
     def _entity_to_schema(self, backtest_result: BacktestResultEntity) -> BacktestResultsSchema:
         """
@@ -122,7 +153,10 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
             backtest_id=backtest_result.backtest_id,
             win_rate=backtest_result.win_rate,
             max_drawdown=backtest_result.max_drawdown,
-            total_return=backtest_result.total_return
+            total_return=backtest_result.total_return,
+            annualized_return=backtest_result.annualized_return,
+            max_single_gain=backtest_result.max_single_gain,
+            max_single_loss=backtest_result.max_single_loss,
         )
     
     def _schema_to_entity(self, result_schema: BacktestResultsSchema) -> BacktestResultEntity:
@@ -140,7 +174,10 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
             backtest_id=result_schema.backtest_id,
             win_rate=result_schema.win_rate,
             max_drawdown=result_schema.max_drawdown,
-            total_return=result_schema.total_return
+            total_return=result_schema.total_return,
+            annualized_return=result_schema.annualized_return,
+            max_single_gain=result_schema.max_single_gain,
+            max_single_loss=result_schema.max_single_loss,
         )
     
     def _update_schema_from_entity(self, result_schema: BacktestResultsSchema, backtest_result: BacktestResultEntity) -> None:
@@ -154,4 +191,7 @@ class SqlBacktestResultRepository(BaseRepository[BacktestResultsSchema], Backtes
         result_schema.win_rate = backtest_result.win_rate
         result_schema.max_drawdown = backtest_result.max_drawdown
         result_schema.total_return = backtest_result.total_return
+        result_schema.annualized_return = backtest_result.annualized_return
+        result_schema.max_single_gain = backtest_result.max_single_gain
+        result_schema.max_single_loss = backtest_result.max_single_loss
 

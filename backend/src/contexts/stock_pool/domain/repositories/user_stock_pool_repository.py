@@ -36,12 +36,12 @@ class UserStockPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, pool_id: str) -> Optional[UserStockPool]:
+    def find_by_id(self, pool_id: int) -> Optional[UserStockPool]:
         """
         根據 ID 查詢使用者股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             使用者股票池實體，如果不存在則返回 None
@@ -49,12 +49,12 @@ class UserStockPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_user_id(self, user_id: str) -> List[UserStockPool]:
+    def find_by_user_id(self, user_id: int) -> List[UserStockPool]:
         """
         根據使用者 ID 查詢使用者股票池列表
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             
         Returns:
             使用者股票池實體列表
@@ -64,14 +64,14 @@ class UserStockPoolRepository(ABC):
     @abstractmethod
     def find_by_user_id_and_name(
         self,
-        user_id: str,
+        user_id: int,
         name: str
     ) -> Optional[UserStockPool]:
         """
         根據使用者 ID 和名稱查詢使用者股票池
         
         Args:
-            user_id: 使用者 ID
+            user_id: 使用者 ID（整數）
             name: 股票池名稱
             
         Returns:
@@ -90,12 +90,12 @@ class UserStockPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, pool_id: str) -> bool:
+    def delete(self, pool_id: int) -> bool:
         """
         刪除使用者股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             是否刪除成功

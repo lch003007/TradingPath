@@ -28,32 +28,32 @@ class BacktestHistory:
     - 查詢回測歷史時
     - 其他 BC 透過 Adapter 取得回測摘要時
     """
-    backtest_record_id: str
-    user_id: str
-    strategy_id: str
-    backtest_id: str
+    backtest_record_id: int
+    user_id: int
+    strategy_id: int
+    backtest_id: int
     summary: Dict[str, Any]
     executed_at: datetime
     
     @staticmethod
     def create(
-        user_id: str,
-        strategy_id: str,
-        backtest_id: str,
+        user_id: int,
+        strategy_id: int,
+        backtest_id: int,
         summary: Dict[str, Any],
         executed_at: Optional[datetime] = None,
-        backtest_record_id: Optional[str] = None
+        backtest_record_id: Optional[int] = None
     ) -> "BacktestHistory":
         """
         建立新的回測歷史紀錄實體
         
         Args:
-            user_id: 使用者 ID
-            strategy_id: 策略 ID
-            backtest_id: 回測任務 ID
+            user_id: 使用者 ID（整數）
+            strategy_id: 策略 ID（整數）
+            backtest_id: 回測任務 ID（整數）
             summary: 回測摘要（字典格式）
             executed_at: 執行時間（可選，如果不提供則使用當前時間）
-            backtest_record_id: 回測紀錄 ID（可選，如果不提供則由系統生成）
+            backtest_record_id: 回測紀錄 ID（可選，如果不提供則由資料庫自動生成）
             
         Returns:
             新的 BacktestHistory 實體
@@ -62,16 +62,16 @@ class BacktestHistory:
             BacktestHistoryError: 回測歷史紀錄資料不合法
         """
         # 驗證使用者 ID
-        if not user_id or not user_id.strip():
-            raise BacktestHistoryError("User ID cannot be empty")
+        if user_id is None or user_id <= 0:
+            raise BacktestHistoryError("User ID must be a positive integer")
         
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise BacktestHistoryError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise BacktestHistoryError("Strategy ID must be a positive integer")
         
         # 驗證回測任務 ID
-        if not backtest_id or not backtest_id.strip():
-            raise BacktestHistoryError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise BacktestHistoryError("Backtest ID must be a positive integer")
         
         # 驗證摘要
         if summary is None:
@@ -81,16 +81,19 @@ class BacktestHistory:
         if executed_at is None:
             executed_at = datetime.utcnow()
         
-        # 生成 ID（如果未提供）
+        # 驗證 backtest_record_id（如果提供）
+        if backtest_record_id is not None and backtest_record_id <= 0:
+            raise BacktestHistoryError("Backtest record ID must be a positive integer if provided")
+        
+        # 如果未提供 backtest_record_id，則設為 0（讓資料庫自動生成）
         if backtest_record_id is None:
-            import uuid
-            backtest_record_id = f"backtest-record-{uuid.uuid4().hex[:8]}"
+            backtest_record_id = 0
         
         return BacktestHistory(
             backtest_record_id=backtest_record_id,
-            user_id=user_id.strip(),
-            strategy_id=strategy_id.strip(),
-            backtest_id=backtest_id.strip(),
+            user_id=user_id,
+            strategy_id=strategy_id,
+            backtest_id=backtest_id,
             summary=summary,
             executed_at=executed_at
         )

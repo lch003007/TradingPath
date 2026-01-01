@@ -1,29 +1,28 @@
 {
   "data": [
     {
-      "backtest_record_id": "backtest-record-001",
-      "user_id": "user-001",
-      "strategy_id": "strategy-001",
-      "backtest_id": "backtest-001",
+      "backtest_record_id": null,
+      "user_id": 1,
+      "strategy_id": 1,
+      "backtest_id": 1,
       "summary": "{\"win_rate\": 0.6, \"max_drawdown\": 0.05, \"total_return\": 0.15}",
       "executed_at": "2024-12-31T10:30:00"
     },
     {
-      "backtest_record_id": "backtest-record-002",
-      "user_id": "user-001",
-      "strategy_id": "strategy-002",
-      "backtest_id": "backtest-002",
+      "backtest_record_id": null,
+      "user_id": 1,
+      "strategy_id": 2,
+      "backtest_id": 2,
       "summary": "{\"win_rate\": 0.45, \"max_drawdown\": 0.1, \"total_return\": -0.05}",
       "executed_at": "2024-12-31T11:00:00"
     },
     {
-      "backtest_record_id": "backtest-record-003",
-      "user_id": "user-002",
-      "strategy_id": "strategy-001",
-      "backtest_id": "backtest-003",
+      "backtest_record_id": null,
+      "user_id": 2,
+      "strategy_id": 1,
+      "backtest_id": 3,
       "summary": "{\"win_rate\": 0.55, \"max_drawdown\": 0.08, \"total_return\": 0.08}",
       "executed_at": "2024-12-31T12:00:00"
     }
   ]
 }
-

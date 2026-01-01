@@ -20,12 +20,12 @@ class GetStrategyDefinitionInputDTO(BaseModel):
     包含：
     - strategy_id: 策略 ID
     """
-    strategy_id: str = Field(..., description="策略 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "strategy_id": "strategy-001"
+                "strategy_id": 1
             }
         }
 
@@ -49,14 +49,14 @@ class GetStrategyDefinitionOutputDTO(BaseModel):
         json_schema_extra = {
             "example": {
                 "strategy": {
-                    "id": "strategy-001",
+                    "id": 1,
                     "name": "Golden Cross Strategy",
-                    "group_id": "group-001",
-                    "root_logic_node_id": "node-001"
+                    "group_id": 1,
+                    "root_logic_node_id": 1
                 },
                 "groups": [
                     {
-                        "id": "group-001",
+                        "id": 1,
                         "name": "趨勢追蹤策略",
                         "description": "基於趨勢的交易策略"
                     }

@@ -65,7 +65,7 @@ class SqlTradeRecordRepository(BaseRepository[TradeRecordsSchema], TradeRecordRe
                 logger.db_error(f"Save failed table={self.table_name} backtest_id={trade_record.backtest_id} error={type(e).__name__}")
                 raise
     
-    def find_by_backtest_id(self, backtest_id: str) -> List[TradeRecordEntity]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[TradeRecordEntity]:
         """
         根據回測任務 ID 查詢交易紀錄列表
         
@@ -86,7 +86,7 @@ class SqlTradeRecordRepository(BaseRepository[TradeRecordsSchema], TradeRecordRe
     
     def find_by_backtest_id_and_symbol(
         self,
-        backtest_id: str,
+        backtest_id: int,
         symbol: str
     ) -> List[TradeRecordEntity]:
         """
@@ -109,7 +109,7 @@ class SqlTradeRecordRepository(BaseRepository[TradeRecordsSchema], TradeRecordRe
             logger.db_info(f"Query by backtest_id={backtest_id} symbol={symbol} table={self.table_name} count={len(records)}")
             return records
     
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有交易紀錄
         

@@ -13,7 +13,7 @@ class CalculateDrawdownAndWinRateInputDTO(BaseModel):
     包含：
     - backtest_id: 回測任務 ID
     """
-    backtest_id: str = Field(..., description="回測任務 ID")
+    backtest_id: int = Field(..., gt=0, description="回測任務 ID（整數）")
     
     class Config:
         json_schema_extra = {

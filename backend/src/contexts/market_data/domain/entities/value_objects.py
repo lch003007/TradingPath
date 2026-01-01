@@ -5,7 +5,7 @@ value_objects.py - MarketData Context 值物件
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List
+from typing import List, Dict, Any
 
 
 @dataclass(frozen=True)
@@ -17,6 +17,7 @@ class MarketStockSnapshot:
     封裝市場快照的不可變性和驗證邏輯
     """
     symbols: List[str]
+    ticker_data: List[Dict[str, Any]]  # 完整的 ticker 資料列表
     timestamp: datetime
     
     def __post_init__(self):
@@ -26,8 +27,14 @@ class MarketStockSnapshot:
         if not isinstance(self.symbols, list):
             raise ValueError("Symbols must be a list")
         
+        if not isinstance(self.ticker_data, list):
+            raise ValueError("Ticker data must be a list")
+        
         if len(self.symbols) == 0:
             raise ValueError("Symbols list cannot be empty")
+        
+        if len(self.symbols) != len(self.ticker_data):
+            raise ValueError("Symbols and ticker_data must have the same length")
         
         # 驗證所有股票代碼格式
         for symbol in self.symbols:

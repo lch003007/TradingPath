@@ -24,7 +24,7 @@ def test_api_endpoints():
     """測試所有 API 端點"""
     print_section("API 端點功能測試")
     
-    base_url = "http://localhost:8000"
+    base_url = "http://localhost:8001"
     results = {}
     
     # 1. 健康檢查
@@ -111,7 +111,7 @@ def test_swagger_documentation():
     """測試 Swagger 文檔"""
     print_section("Swagger 文檔測試")
     
-    base_url = "http://localhost:8000"
+    base_url = "http://localhost:8001"
     results = {}
     
     # 1. Swagger UI
@@ -169,7 +169,7 @@ def test_error_handling():
     """測試錯誤處理"""
     print_section("錯誤處理測試")
     
-    base_url = "http://localhost:8000"
+    base_url = "http://localhost:8001"
     results = {}
     
     # 1. 查詢不存在的用戶
@@ -256,9 +256,9 @@ def generate_summary(api_results, swagger_results, error_results):
     print(f"  ✅ 錯誤處理: {'正常' if all(r['status'] == '✅ 通過' for r in error_results.values()) else '異常'}")
     
     print(f"\n📖 文檔連結:")
-    print(f"  - Swagger UI: http://localhost:8000/docs")
-    print(f"  - ReDoc: http://localhost:8000/redoc")
-    print(f"  - OpenAPI JSON: http://localhost:8000/openapi.json")
+    print(f"  - Swagger UI: http://localhost:8001/docs")
+    print(f"  - ReDoc: http://localhost:8001/redoc")
+    print(f"  - OpenAPI JSON: http://localhost:8001/openapi.json")
     
     if success_rate == 100:
         print(f"\n🎉 恭喜！所有測試都通過了！")

@@ -36,23 +36,35 @@ class SqlConditionRepository(BaseRepository[StrategyConditionsSchema], Condition
             condition: 要儲存的策略條件實體
             
         Returns:
-            儲存後的策略條件實體
+            儲存後的策略條件實體（包含自動生成的 id）
         """
         with get_session() as session:
             try:
-                condition_schema = session.query(StrategyConditionsSchema).filter_by(id=condition.id).first()
-                
-                if condition_schema:
-                    # 更新現有條件
-                    self._update_schema_from_entity(condition_schema, condition)
-                    session.flush()
-                    logger.db_info(f"Update success table={self.table_name} id={condition.id}")
-                else:
-                    # 新增條件
+                # 如果 id 為 0 或 None，表示新實體，需要插入
+                if condition.id == 0 or condition.id is None:
                     condition_schema = self._entity_to_schema(condition)
+                    # 設置 id 為 None，讓資料庫自動生成
+                    condition_schema.id = None
                     session.add(condition_schema)
                     session.flush()
+                    # 更新實體的 id 為資料庫生成的值
+                    condition.id = condition_schema.id
                     logger.db_info(f"Insert success table={self.table_name} id={condition.id}")
+                else:
+                    # 嘗試查詢現有條件
+                    condition_schema = session.query(StrategyConditionsSchema).filter_by(id=condition.id).first()
+                    
+                    if condition_schema:
+                        # 更新現有條件
+                        self._update_schema_from_entity(condition_schema, condition)
+                        session.flush()
+                        logger.db_info(f"Update success table={self.table_name} id={condition.id}")
+                    else:
+                        # 如果不存在但 id 不為 0，則插入（可能是在其他 session 中創建的）
+                        condition_schema = self._entity_to_schema(condition)
+                        session.add(condition_schema)
+                        session.flush()
+                        logger.db_info(f"Insert success table={self.table_name} id={condition.id}")
                 
                 return condition
                 
@@ -60,12 +72,12 @@ class SqlConditionRepository(BaseRepository[StrategyConditionsSchema], Condition
                 logger.db_error(f"Save failed table={self.table_name} id={condition.id} error={type(e).__name__}")
                 raise
     
-    def find_by_id(self, condition_id: str) -> Optional[StrategyConditionEntity]:
+    def find_by_id(self, condition_id: int) -> Optional[StrategyConditionEntity]:
         """
         根據 ID 查詢策略條件
         
         Args:
-            condition_id: 條件 ID
+            condition_id: 條件 ID（整數）
             
         Returns:
             策略條件實體，如果不存在則返回 None
@@ -80,12 +92,12 @@ class SqlConditionRepository(BaseRepository[StrategyConditionsSchema], Condition
                 logger.db_info(f"Fetch by id={condition_id} table={self.table_name} result=not_found")
                 return None
     
-    def find_by_strategy_id(self, strategy_id: str) -> List[StrategyConditionEntity]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[StrategyConditionEntity]:
         """
         根據策略 ID 查詢策略條件列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略條件實體列表
@@ -97,12 +109,12 @@ class SqlConditionRepository(BaseRepository[StrategyConditionsSchema], Condition
             logger.db_info(f"Query by strategy_id={strategy_id} table={self.table_name} count={len(conditions)}")
             return conditions
     
-    def find_by_logic_node_id(self, logic_node_id: str) -> Optional[StrategyConditionEntity]:
+    def find_by_logic_node_id(self, logic_node_id: int) -> Optional[StrategyConditionEntity]:
         """
         根據邏輯樹節點 ID 查詢策略條件
         
         Args:
-            logic_node_id: 邏輯樹節點 ID
+            logic_node_id: 邏輯樹節點 ID（整數）
             
         Returns:
             策略條件實體，如果不存在則返回 None
@@ -117,12 +129,12 @@ class SqlConditionRepository(BaseRepository[StrategyConditionsSchema], Condition
                 logger.db_info(f"Fetch by logic_node_id={logic_node_id} table={self.table_name} result=not_found")
                 return None
     
-    def delete(self, condition_id: str) -> bool:
+    def delete(self, condition_id: int) -> bool:
         """
         刪除策略條件
         
         Args:
-            condition_id: 條件 ID
+            condition_id: 條件 ID（整數）
             
         Returns:
             是否刪除成功

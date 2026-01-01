@@ -16,7 +16,7 @@ class DynamicField:
     封裝動態欄位的業務邏輯和驗證
     """
     id: int
-    backtest_id: str
+    backtest_id: int
     symbol: str
     date: date
     field_name: str
@@ -24,7 +24,7 @@ class DynamicField:
     
     @staticmethod
     def create(
-        backtest_id: str,
+        backtest_id: int,
         symbol: str,
         date: date,
         field_name: str,
@@ -34,7 +34,7 @@ class DynamicField:
         建立新的動態欄位實體
         
         Args:
-            backtest_id: 回測 ID
+            backtest_id: 回測 ID（整數）
             symbol: 股票代碼
             date: 日期
             field_name: 欄位名稱（例如 "position_size", "trailing_stop"）
@@ -47,8 +47,8 @@ class DynamicField:
             ValueError: 欄位資料不合法
         """
         # 驗證回測 ID
-        if not backtest_id or not backtest_id.strip():
-            raise ValueError("Backtest ID cannot be empty")
+        if backtest_id is None or backtest_id <= 0:
+            raise ValueError("Backtest ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -67,8 +67,8 @@ class DynamicField:
             raise ValueError("Field value must be numeric")
         
         return DynamicField(
-            id=0,  # 新實體，ID 由資料庫生成
-            backtest_id=backtest_id.strip(),
+            id=0,  # 新實體，ID 由資料庫生成（注意：此表使用複合主鍵，id可能不被使用）
+            backtest_id=backtest_id,
             symbol=symbol.upper().strip(),
             date=date,
             field_name=field_name.strip(),
@@ -100,7 +100,7 @@ class DynamicField:
             是否有效
         """
         return (
-            self.backtest_id is not None and self.backtest_id.strip() != "" and
+            self.backtest_id is not None and self.backtest_id > 0 and
             self.symbol is not None and self.symbol.strip() != "" and
             self.date is not None and
             self.field_name is not None and self.field_name.strip() != "" and
@@ -117,7 +117,7 @@ class DynamicField:
     def __repr__(self) -> str:
         """詳細字串表示"""
         return (
-            f"DynamicField(id={self.id}, backtest_id='{self.backtest_id}', "
+            f"DynamicField(id={self.id}, backtest_id={self.backtest_id}, "
             f"symbol='{self.symbol}', date={self.date}, field_name='{self.field_name}', "
             f"value={self.value})"
         )

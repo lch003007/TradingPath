@@ -35,12 +35,12 @@ class DefaultStockPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, pool_id: str) -> Optional[DefaultStockPool]:
+    def find_by_id(self, pool_id: int) -> Optional[DefaultStockPool]:
         """
         根據 ID 查詢預設股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             預設股票池實體，如果不存在則返回 None
@@ -71,12 +71,12 @@ class DefaultStockPoolRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, pool_id: str) -> bool:
+    def delete(self, pool_id: int) -> bool:
         """
         刪除預設股票池
         
         Args:
-            pool_id: 股票池 ID
+            pool_id: 股票池 ID（整數）
             
         Returns:
             是否刪除成功

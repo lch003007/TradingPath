@@ -29,14 +29,14 @@ class StrategySignal:
     - 監督服務讀取策略訊號時
     - 警報服務根據訊號產生警報時
     """
-    strategy_id: str
+    strategy_id: int
     symbol: str
     timestamp: datetime
     signal_type: SignalType
     
     @staticmethod
     def create(
-        strategy_id: str,
+        strategy_id: int,
         symbol: str,
         signal_type: SignalType,
         timestamp: Optional[datetime] = None
@@ -45,7 +45,7 @@ class StrategySignal:
         建立新的策略訊號實體
         
         Args:
-            strategy_id: 策略 ID（必填）
+            strategy_id: 策略 ID（必填，整數）
             symbol: 股票代碼（必填）
             signal_type: 訊號類型（SignalType 值物件）
             timestamp: 訊號產生時間（可選，如果不提供則使用當前時間）
@@ -57,8 +57,8 @@ class StrategySignal:
             ValueError: 訊號資料不合法
         """
         # 驗證策略 ID
-        if not strategy_id or not strategy_id.strip():
-            raise ValueError("Strategy ID cannot be empty")
+        if strategy_id is None or strategy_id <= 0:
+            raise ValueError("Strategy ID must be a positive integer")
         
         # 驗證股票代碼
         if not symbol or not symbol.strip():
@@ -69,7 +69,7 @@ class StrategySignal:
             timestamp = datetime.utcnow()
         
         return StrategySignal(
-            strategy_id=strategy_id.strip(),
+            strategy_id=strategy_id,
             symbol=symbol.strip().upper(),
             timestamp=timestamp,
             signal_type=signal_type

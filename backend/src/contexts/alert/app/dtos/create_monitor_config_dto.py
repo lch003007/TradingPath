@@ -18,17 +18,17 @@ class CreateMonitorConfigInputDTO(BaseModel):
     - stock_pool_id: 股票池 ID（可選）
     - execution_frequency: 執行頻率（Cron 表達式）
     """
-    user_id: str = Field(..., description="使用者 ID")
-    strategy_id: str = Field(..., description="策略 ID")
+    user_id: int = Field(..., description="使用者 ID")
+    strategy_id: int = Field(..., description="策略 ID")
     symbols: Optional[List[str]] = Field(None, description="股票代碼列表（可選）")
-    stock_pool_id: Optional[str] = Field(None, description="股票池 ID（可選）")
+    stock_pool_id: Optional[int] = Field(None, description="股票池 ID（可選）")
     execution_frequency: str = Field(..., description="執行頻率（Cron 表達式，例如 '0 * * * *'）")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "user_id": "user-001",
-                "strategy_id": "strategy-001",
+                "user_id": 1,
+                "strategy_id": 1,
                 "symbols": ["AAPL", "MSFT"],
                 "stock_pool_id": None,
                 "execution_frequency": "0 * * * *"
@@ -44,13 +44,13 @@ class CreateMonitorConfigOutputDTO(BaseModel):
     - monitor_config_id: 監督設定 ID
     - success: 是否成功
     """
-    monitor_config_id: str = Field(..., description="監督設定 ID")
+    monitor_config_id: int = Field(..., description="監督設定 ID")
     success: bool = Field(..., description="是否成功")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "monitor_config_id": "monitor-config-001",
+                "monitor_config_id": 1,
                 "success": True
             }
         }

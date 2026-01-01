@@ -3,8 +3,8 @@ calculate_daily_position_state_dto.py - 計算每日持倉狀態 DTO
 定義計算每日持倉狀態的輸入和輸出 DTO
 """
 
-from datetime import date
-from pydantic import BaseModel, Field
+from datetime import date as dt_date
+from pydantic import BaseModel, Field, ConfigDict
 from src.contexts.backtest.domain.entities.position_snapshot import PositionSnapshot
 
 
@@ -17,18 +17,20 @@ class CalculateDailyPositionStateInputDTO(BaseModel):
     - symbol: 股票代碼
     - date: 日期
     """
-    backtest_id: str = Field(..., description="回測任務 ID")
+    backtest_id: int = Field(..., gt=0, description="回測任務 ID（整數）")
     symbol: str = Field(..., description="股票代碼")
-    date: date = Field(..., description="日期")
+    date: dt_date = Field(..., description="日期")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+        json_schema_extra={
             "example": {
                 "backtest_id": "backtest-001",
                 "symbol": "AAPL",
                 "date": "2024-01-15"
             }
-        }
+        },
+    )
 
 
 class CalculateDailyPositionStateOutputDTO(BaseModel):
@@ -40,8 +42,9 @@ class CalculateDailyPositionStateOutputDTO(BaseModel):
     """
     state: PositionSnapshot = Field(..., description="持倉快照實體")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+        json_schema_extra={
             "example": {
                 "state": {
                     "backtest_id": "backtest-001",
@@ -52,5 +55,6 @@ class CalculateDailyPositionStateOutputDTO(BaseModel):
                     "value": 15000.0
                 }
             }
-        }
+        },
+    )
 

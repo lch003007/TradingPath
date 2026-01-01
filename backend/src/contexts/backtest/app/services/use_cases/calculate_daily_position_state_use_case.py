@@ -67,9 +67,7 @@ class CalculateDailyPositionStateUseCase:
         logger.info(f"CalculateDailyPositionStateUseCase.execute - 開始計算每日持倉狀態 backtest_id={input_dto.backtest_id} symbol={input_dto.symbol} date={input_dto.date}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             if not input_dto.symbol or not input_dto.symbol.strip():
                 raise BacktestValidationError("股票代碼不可為空")

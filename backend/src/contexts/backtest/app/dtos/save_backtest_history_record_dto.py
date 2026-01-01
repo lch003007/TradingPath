@@ -17,17 +17,17 @@ class SaveBacktestHistoryRecordInputDTO(BaseModel):
     - backtest_id: 回測任務 ID
     - summary: 回測摘要（字典格式）
     """
-    user_id: str = Field(..., description="使用者 ID")
-    strategy_id: str = Field(..., description="策略 ID")
-    backtest_id: str = Field(..., description="回測任務 ID")
+    user_id: int = Field(..., gt=0, description="使用者 ID（整數）")
+    strategy_id: int = Field(..., gt=0, description="策略 ID（整數）")
+    backtest_id: int = Field(..., gt=0, description="回測任務 ID（整數）")
     summary: Dict[str, Any] = Field(..., description="回測摘要（字典格式）")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "user_id": "user-001",
-                "strategy_id": "strategy-001",
-                "backtest_id": "backtest-001",
+                "user_id": 1,
+                "strategy_id": 1,
+                "backtest_id": 1,
                 "summary": {
                     "win_rate": 0.6,
                     "max_drawdown": 0.1,
@@ -45,13 +45,13 @@ class SaveBacktestHistoryRecordOutputDTO(BaseModel):
     - backtest_record_id: 回測紀錄 ID
     - success: 是否成功
     """
-    backtest_record_id: str = Field(..., description="回測紀錄 ID")
+    backtest_record_id: int = Field(..., gt=0, description="回測紀錄 ID（整數）")
     success: bool = Field(..., description="是否成功")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "backtest_record_id": "backtest-record-001",
+                "backtest_record_id": 1,
                 "success": True
             }
         }

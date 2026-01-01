@@ -15,6 +15,7 @@ from .backtest_errors import (
     BacktestResultError,
     BacktestHistoryError,
 )
+from .trade_state_required_error import TradeStateRequiredError
 
 __all__ = [
     "BacktestDomainError",
@@ -27,5 +28,6 @@ __all__ = [
     "EquityCurvePointError",
     "BacktestResultError",
     "BacktestHistoryError",
+    "TradeStateRequiredError",
 ]
 

@@ -3,7 +3,7 @@ trade_records.py - TradeRecords ORM 模型
 定義交易紀錄資料表結構
 """
 
-from sqlalchemy import Column, String, Date, Float, PrimaryKeyConstraint
+from sqlalchemy import Column, String, Integer, Date, Float, PrimaryKeyConstraint
 from src.core.db.connection import Base
 
 
@@ -17,7 +17,7 @@ class TradeRecords(Base):
     __tablename__ = "trade_records"
     
     # 複合主鍵
-    backtest_id = Column(String, nullable=False, index=True)
+    backtest_id = Column(Integer, nullable=False, index=True)
     symbol = Column(String, nullable=False, index=True)
     date = Column(Date, nullable=False, index=True)
     action = Column(String, nullable=False)  # BUY 或 SELL
@@ -33,5 +33,5 @@ class TradeRecords(Base):
     )
     
     def __repr__(self):
-        return f"<TradeRecords(backtest_id='{self.backtest_id}', symbol='{self.symbol}', date='{self.date}', action='{self.action}')>"
+        return f"<TradeRecords(backtest_id={self.backtest_id}, symbol='{self.symbol}', date={self.date}, action='{self.action}')>"
 

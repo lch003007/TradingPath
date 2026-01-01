@@ -31,12 +31,12 @@ class StrategyGroupRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, group_id: str) -> Optional[StrategyGroup]:
+    def find_by_id(self, group_id: int) -> Optional[StrategyGroup]:
         """
         根據 ID 查詢策略群組
         
         Args:
-            group_id: 群組 ID
+            group_id: 群組 ID（整數）
             
         Returns:
             策略群組實體，如果不存在則返回 None
@@ -54,12 +54,12 @@ class StrategyGroupRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, group_id: str) -> bool:
+    def delete(self, group_id: int) -> bool:
         """
         刪除策略群組
         
         Args:
-            group_id: 群組 ID
+            group_id: 群組 ID（整數）
             
         Returns:
             是否刪除成功

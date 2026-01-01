@@ -61,9 +61,7 @@ class CalculateDrawdownAndWinRateUseCase:
         logger.info(f"CalculateDrawdownAndWinRateUseCase.execute - 開始計算回撤與勝率 backtest_id={input_dto.backtest_id}")
         
         try:
-            # 驗證輸入資料
-            if not input_dto.backtest_id or not input_dto.backtest_id.strip():
-                raise BacktestValidationError("回測任務 ID 不可為空")
+            # 驗證輸入資料（DTO的Pydantic驗證已經處理了ID必須是正整數）
             
             # 讀取 EquityCurvePoint
             try:

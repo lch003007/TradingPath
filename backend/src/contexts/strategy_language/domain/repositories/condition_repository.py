@@ -31,12 +31,12 @@ class ConditionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_id(self, condition_id: str) -> Optional[StrategyCondition]:
+    def find_by_id(self, condition_id: int) -> Optional[StrategyCondition]:
         """
         根據 ID 查詢策略條件
         
         Args:
-            condition_id: 條件 ID
+            condition_id: 條件 ID（整數）
             
         Returns:
             策略條件實體，如果不存在則返回 None
@@ -44,12 +44,12 @@ class ConditionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_strategy_id(self, strategy_id: str) -> List[StrategyCondition]:
+    def find_by_strategy_id(self, strategy_id: int) -> List[StrategyCondition]:
         """
         根據策略 ID 查詢條件列表
         
         Args:
-            strategy_id: 策略 ID
+            strategy_id: 策略 ID（整數）
             
         Returns:
             策略條件實體列表
@@ -57,12 +57,12 @@ class ConditionRepository(ABC):
         pass
     
     @abstractmethod
-    def find_by_logic_node_id(self, logic_node_id: str) -> Optional[StrategyCondition]:
+    def find_by_logic_node_id(self, logic_node_id: int) -> Optional[StrategyCondition]:
         """
         根據邏輯節點 ID 查詢條件
         
         Args:
-            logic_node_id: 邏輯節點 ID
+            logic_node_id: 邏輯節點 ID（整數）
             
         Returns:
             策略條件實體，如果不存在則返回 None
@@ -70,12 +70,12 @@ class ConditionRepository(ABC):
         pass
     
     @abstractmethod
-    def delete(self, condition_id: str) -> bool:
+    def delete(self, condition_id: int) -> bool:
         """
         刪除策略條件
         
         Args:
-            condition_id: 條件 ID
+            condition_id: 條件 ID（整數）
             
         Returns:
             是否刪除成功

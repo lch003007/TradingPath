@@ -13,16 +13,16 @@ class SaveUserSelectionRecordInputDTO(BaseModel):
     
     用於接收儲存使用者選股記錄的請求參數
     """
-    selection_id: str = Field(..., description="選股結果 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    selection_id: int = Field(default=0, description="選股結果 ID（可選，如果不提供則由資料庫自動生成）")
+    user_id: int = Field(..., description="使用者 ID")
     type: str = Field(..., description="選股結果類型：QUICK、STRATEGY、SMART、AI")
     symbols: List[str] = Field(..., description="股票代碼列表（必須非空）")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "selection_id": "selection-001",
-                "user_id": "user-001",
+                "selection_id": 0,
+                "user_id": 1,
                 "type": "QUICK",
                 "symbols": ["AAPL", "MSFT", "GOOGL"]
             }

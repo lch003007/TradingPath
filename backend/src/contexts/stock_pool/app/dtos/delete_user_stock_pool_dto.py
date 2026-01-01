@@ -14,14 +14,14 @@ class DeleteUserStockPoolInputDTO(BaseModel):
     - pool_id: 股票池 ID
     - user_id: 使用者 ID
     """
-    pool_id: str = Field(..., description="股票池 ID")
-    user_id: str = Field(..., description="使用者 ID")
+    pool_id: int = Field(..., description="股票池 ID")
+    user_id: int = Field(..., description="使用者 ID")
     
     class Config:
         json_schema_extra = {
             "example": {
-                "pool_id": "user-pool-001",
-                "user_id": "user-001"
+                "pool_id": 1,
+                "user_id": 1
             }
         }
 

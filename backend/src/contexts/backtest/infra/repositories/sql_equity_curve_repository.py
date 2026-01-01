@@ -62,7 +62,7 @@ class SqlEquityCurveRepository(BaseRepository[EquityCurveSchema], EquityCurveRep
                 logger.db_error(f"Save failed table={self.table_name} backtest_id={equity_curve_point.backtest_id} error={type(e).__name__}")
                 raise
     
-    def find_by_backtest_id(self, backtest_id: str) -> List[EquityCurvePointEntity]:
+    def find_by_backtest_id(self, backtest_id: int) -> List[EquityCurvePointEntity]:
         """
         根據回測任務 ID 查詢資金曲線點列表
         
@@ -81,7 +81,7 @@ class SqlEquityCurveRepository(BaseRepository[EquityCurveSchema], EquityCurveRep
             logger.db_info(f"Query by backtest_id={backtest_id} table={self.table_name} count={len(points)}")
             return points
     
-    def delete_by_backtest_id(self, backtest_id: str) -> bool:
+    def delete_by_backtest_id(self, backtest_id: int) -> bool:
         """
         刪除指定回測任務的所有資金曲線點
         

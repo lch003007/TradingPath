@@ -3,6 +3,7 @@ routes.py - MarketData API Routes
 提供 MarketData Context 的 API 端點
 """
 
+import asyncio
 from fastapi import APIRouter, Request, Depends
 
 from src.contexts.market_data.app import (
@@ -32,6 +33,7 @@ from src.contexts.market_data.infra.repositories.stock_repository_impl import Sq
 from src.contexts.market_data.infra.repositories.kline_repository_impl import SqlKlineRepository
 from src.contexts.market_data.infra.repositories.fundamental_repository_impl import SqlFundamentalRepository
 from src.contexts.market_data.infra.repositories.tiingo_market_data_source import TiingoMarketDataSource
+from src.contexts.market_data.infra.repositories.stock_update_history_repository_impl import SqlStockUpdateHistoryRepository
 from src.shared.api.api_wrapper import api_response_with_logging
 from src.shared.api.responses import (
     success_response,
@@ -63,6 +65,11 @@ def get_kline_repository() -> SqlKlineRepository:
 def get_fundamental_repository() -> SqlFundamentalRepository:
     """取得 Fundamental Repository 依賴"""
     return SqlFundamentalRepository()
+
+
+def get_stock_update_history_repository() -> SqlStockUpdateHistoryRepository:
+    """取得 StockUpdateHistory Repository 依賴"""
+    return SqlStockUpdateHistoryRepository()
 
 
 def get_market_data_source() -> TiingoMarketDataSource:
@@ -110,12 +117,14 @@ def get_initialize_historical_fundamentals_use_case(
 def get_sync_daily_klines_use_case(
     stock_repository: SqlStockRepository = Depends(get_stock_repository),
     kline_repository: SqlKlineRepository = Depends(get_kline_repository),
+    stock_update_history_repository: SqlStockUpdateHistoryRepository = Depends(get_stock_update_history_repository),
     market_data_source: TiingoMarketDataSource = Depends(get_market_data_source)
 ) -> SyncDailyKlinesUseCase:
     """取得 Sync Daily Klines Use Case 依賴"""
     return SyncDailyKlinesUseCase(
         stock_repository=stock_repository,
         kline_repository=kline_repository,
+        stock_update_history_repository=stock_update_history_repository,
         market_data_source=market_data_source
     )
 
@@ -185,8 +194,9 @@ async def initialize_stock_list(
     try:
         logger.api_info("POST", "/market-data/stock-lists/init-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -224,8 +234,9 @@ async def initialize_historical_klines(
     try:
         logger.api_info("POST", "/market-data/kline-daily/init-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -263,8 +274,9 @@ async def initialize_historical_fundamentals(
     try:
         logger.api_info("POST", "/market-data/fundamentals/init-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -302,8 +314,9 @@ async def sync_daily_klines(
     try:
         logger.api_info("POST", "/market-data/kline-daily/sync-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -341,8 +354,9 @@ async def sync_daily_fundamentals(
     try:
         logger.api_info("POST", "/market-data/fundamentals/sync-jobs")
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -382,8 +396,9 @@ async def detect_new_market_stocks(
         # 建立輸入 DTO（GET 請求無需輸入參數）
         input_dto = DetectNewMarketStocksInputDTO()
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
@@ -424,8 +439,9 @@ async def backfill_new_stock_historical_data(
     try:
         logger.api_info("POST", "/market-data/stocks/backfill-jobs", symbols=input_dto.symbols)
         
-        # 呼叫 Use Case
-        result = use_case.execute(input_dto)
+        # 將同步操作放到線程池執行，避免阻塞事件循環
+        # 注意：asyncio.to_thread() 使用事件循環管理的線程池，會在事件循環關閉時自動清理
+        result = await asyncio.to_thread(use_case.execute, input_dto)
         
         # 使用 API 回應包裝器
         return api_response_with_logging(result.model_dump(), request)
